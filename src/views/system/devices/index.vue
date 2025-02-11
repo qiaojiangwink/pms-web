@@ -3,7 +3,7 @@
         <div class="Jcommon-layout-center">
             <el-row class="Jcommon-search-box" :gutter="16">
     			<el-form :model="queryParams" ref="queryForm" v-show="showSearch">
-					<el-col :span="6">
+					<el-col :span="4">
 				      <el-form-item label="ip地址" prop="ipAddress">
 				        <el-input
 				          v-model="queryParams.ipAddress"
@@ -14,7 +14,7 @@
 				        />
 				      </el-form-item>
 				     </el-col>
-					<el-col :span="6">
+					<el-col :span="4">
 				      <el-form-item label="端口号" prop="portNumber">
 				        <el-input
 				          v-model="queryParams.portNumber"
@@ -25,7 +25,7 @@
 				        />
 				      </el-form-item>
 				     </el-col>
-					<el-col :span="6">
+					<el-col :span="4">
 				      <el-form-item label="设备号" prop="deviceNumber">
 				        <el-input
 				          v-model="queryParams.deviceNumber"
@@ -36,7 +36,7 @@
 				        />
 				      </el-form-item>
 				     </el-col>
-					<el-col :span="6">
+					<el-col :span="4">
 				      <el-form-item label="状态" prop="status">
 				        <el-input
 				          v-model="queryParams.status"
@@ -47,7 +47,7 @@
 				        />
 				      </el-form-item>
 				     </el-col>
-				      <el-col :span="6">
+				      <el-col :span="4">
 					      <el-form-item label="最近连接时间" prop="lastConnectionTime">
 					        <el-date-picker clearable size="small"
 					          v-model="queryParams.lastConnectionTime"
@@ -57,7 +57,7 @@
 					        </el-date-picker>
 					      </el-form-item>
 				      </el-col>
-					  <el-col :span="6">
+					  <el-col :span="4">
 					      <el-form-item>
 					        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
 					        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
