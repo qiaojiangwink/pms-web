@@ -51,3 +51,26 @@ export function exportDevices(query) {
     params: query
   })
 }
+
+
+// 获取设备绑定的电表号
+export function getDeviceBoundMeters(deviceNumber) {
+  return request({
+    url: '/api/device-subtable/bindings/' + deviceNumber,
+    method: 'get'
+  });
+}
+
+// 绑定/更新设备电表（调用 saveBinding 接口）
+export function bindDeviceMeters(deviceNumber, meterNumbers) {
+  return request({
+    url: '/api/device-subtable/save',
+    method: 'post',
+    data: {
+      deviceNumber: deviceNumber,
+      meterNumbers: meterNumbers
+    }
+  });
+}
+
+

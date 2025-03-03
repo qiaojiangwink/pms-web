@@ -110,8 +110,13 @@
         <!-- 左侧：设备表格（80%） -->
         <div class="left-pane">
           <div class="table-container">
-            <JTable v-loading="loading" :data="devicesList" @selection-change="handleSelectionChange">
-              <el-table-column type="selection" width="55" align="center" />
+            <JTable
+              v-loading="loading"
+              :data="devicesList"
+              @selection-change="handleSelectionChange"
+              ref="deviceTable"
+            >
+              <el-table-column type="selection" width="55" align="center" :selectable="() => devicesList.length > 0" />
               <el-table-column label="ip地址" align="center" prop="ipAddress" />
               <el-table-column label="端口号" align="center" prop="portNumber" />
               <el-table-column label="设备号" align="center" prop="deviceNumber" />
@@ -119,6 +124,24 @@
               <el-table-column label="最近连接时间" align="center" prop="lastConnectionTime" width="180">
                 <template slot-scope="scope">
                   <span>{{ parseTime(scope.row.lastConnectionTime, '{y}-{m}-{d}') }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+                <template slot-scope="scope">
+                  <el-button
+                    size="mini"
+                    type="text"
+                    icon="el-icon-edit"
+                    @click="handleUpdate(scope.row)"
+                    v-hasPermi="['system:devices:edit']"
+                  >修改</el-button>
+                  <el-button
+                    size="mini"
+                    type="text"
+                    icon="el-icon-delete"
+                    @click="handleDelete(scope.row)"
+                    v-hasPermi="['system:devices:remove']"
+                  >删除</el-button>
                 </template>
               </el-table-column>
             </JTable>
@@ -159,14 +182,15 @@
           <!-- 电表号表格 -->
           <div class="table-container" v-if="selectedDevice">
             <el-table
-              v-loading="loadingMeters"
-              :data="metersList"
-              border
-              style="width: 100%;"
-              @selection-change="handleSelectionChangeMeters"
+              ref="metersTable"
+            v-loading="loadingMeters"
+            :data="metersList"
+            border
+            style="width: 100%;"
+            @selection-change="handleSelectionChangeMeters"
             >
-              <el-table-column type="selection" width="55" align="center" />
-              <el-table-column label="电表号" prop="meterNumber" width="240" align="center" />
+            <el-table-column type="selection" width="55" align="center" />
+            <el-table-column label="电表号" prop="meterNumber" width="240" align="center" />
             </el-table>
           </div>
 
@@ -181,6 +205,7 @@
             保存绑定
           </el-button>
         </div>
+
       </div>
     </div>
 
@@ -219,8 +244,8 @@
 </template>
 
 <script>
-import { listDevices, getDevices, delDevices, addDevices, updateDevices, exportDevices } from "@/api/system/devices";
-import { listElectricMeters, bindDeviceMeters } from "@/api/system/electricMeters";
+import { listDevices, getDevices, delDevices, addDevices, updateDevices, exportDevices, getDeviceBoundMeters, bindDeviceMeters } from "@/api/system/devices";
+import { listElectricMeters } from "@/api/system/electricMeters";
 
 export default {
   name: "Devices",
@@ -237,7 +262,8 @@ export default {
       devicesList: [],
       metersList: [],
       selectedMeters: [],
-      selectedDevice: null, // 选中的设备
+      boundMeters: [],
+      selectedDevice: null,
       title: "",
       open: false,
       queryParams: {
@@ -253,7 +279,20 @@ export default {
         meterNumber: ""
       },
       form: {},
-      rules: {}
+      rules: {
+        ipAddress: [
+          { required: true, message: "ip地址不能为空", trigger: "blur" }
+        ],
+        portNumber: [
+          { required: true, message: "端口号不能为空", trigger: "blur" }
+        ],
+        deviceNumber: [
+          { required: true, message: "设备号不能为空", trigger: "blur" }
+        ],
+        status: [
+          { required: true, message: "状态不能为空", trigger: "blur" }
+        ]
+      }
     };
   },
   created() {
@@ -277,35 +316,197 @@ export default {
       this.resetForm("queryForm");
       this.handleQuery();
     },
+    handleAdd() {
+      this.reset();
+      this.open = true;
+      this.title = "添加设备";
+    },
+    handleUpdate(row) {
+      this.reset();
+      const id = row.id || this.ids[0];
+      getDevices(id).then(response => {
+        this.form = response.data;
+        this.open = true;
+        this.title = "修改设备";
+      });
+    },
+    handleDelete(row) {
+      const ids = row.id || this.ids;
+      this.$confirm('是否确认删除设备编号为"' + ids + '"的数据项?', "警告", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      }).then(() => {
+        return delDevices(ids);
+      }).then(() => {
+        this.getList();
+        this.$message.success("删除成功");
+      }).catch(() => {});
+    },
+    handleExport() {
+      this.exportLoading = true;
+      exportDevices(this.queryParams).then(response => {
+        this.download(response.msg);
+        this.exportLoading = false;
+      });
+    },
+    reset() {
+      this.form = {
+        id: null,
+        ipAddress: null,
+        portNumber: null,
+        deviceNumber: null,
+        status: null,
+        lastConnectionTime: null
+      };
+      this.resetForm("form");
+    },
     handleSelectionChange(selection) {
+      this.ids = selection.map(item => item.id);
       this.selectedDevice = selection.length > 0 ? selection[0] : null;
+      this.single = selection.length !== 1;
+      this.multiple = !selection.length;
+
       if (this.selectedDevice) {
         this.getMeters();
+        this.getBoundMeters();
       } else {
         this.metersList = [];
+        this.boundMeters = [];
+        this.selectedMeters = [];
       }
     },
     handleSelectionChangeMeters(selection) {
       this.selectedMeters = selection.map(item => item.meterNumber);
     },
-    getMeters() {
+    getBoundMeters() {
       if (!this.selectedDevice) return;
-      this.loadingMeters = true;
-      listElectricMeters(this.meterQueryParams).then(response => {
-        this.metersList = response.data.list;
-        this.loadingMeters = false;
+
+      // 调用获取设备绑定的电表号的 API
+      getDeviceBoundMeters(this.selectedDevice.deviceNumber).then(response => {
+        console.log("后端返回的完整响应数据:", response);  // 打印完整响应数据
+        console.log("响应数据的 meterNumbers 字段:", response.meterNumbers);  // 打印 meterNumbers 字段
+
+        if (response && response.meterNumbers) {
+          const meterNumbers = response.meterNumbers.split(',').map(item => {
+            return item.trim();  // 移除可能存在的空格
+          });
+
+          console.log("拆分后的电表号数组:", meterNumbers);  // 打印拆分后的数组
+
+          this.boundMeters = meterNumbers;
+
+          // 在表格中选中已绑定的电表
+          this.$nextTick(() => {
+            console.log("nextTick 执行开始");
+            const table = this.$refs.metersTable;
+            if (table) {
+              table.clearSelection();
+
+              // 遍历电表列表，选中已绑定的电表
+              this.metersList.forEach(row => {
+                // 确保电表号与拆分后的数组进行匹配
+                if (this.boundMeters.includes(row.meterNumber)) {
+                  table.toggleRowSelection(row, true);  // 选中已绑定的电表
+                  console.log("选中的电表号:", row.meterNumber);  // 打印选中的电表号
+                }
+              });
+            } else {
+              console.log("没有找到表格组件");
+            }
+            console.log("nextTick 执行结束");
+          });
+        } else {
+          console.log("未查询到绑定的电表，进行新增绑定操作");
+          this.boundMeters = [];
+        }
+      }).catch(error => {
+        console.error("获取绑定的电表号失败:", error);
       });
     },
+
+// 获取电表号列表并自动选中已绑定的电表号
+    getMeters() {
+      if (!this.selectedDevice) return;
+
+      this.loadingMeters = true;
+      listElectricMeters(this.meterQueryParams).then(response => {
+        console.log("电表列表加载成功，返回的数据:", response);
+        this.metersList = response.data.list;
+        this.loadingMeters = false;
+
+        console.log("加载的电表列表:", this.metersList);
+
+        this.$nextTick(() => {
+          console.log("nextTick 执行开始");
+
+          const table = this.$refs.metersTable;  // 获取电表列表的引用
+          if (table) {
+            console.log("找到表格组件");
+            table.clearSelection();
+
+            this.metersList.forEach(row => {
+              // 比对电表号与绑定的电表号
+              if (this.boundMeters.includes(row.meterNumber)) {
+                table.toggleRowSelection(row, true); // 选中已绑定的电表
+                console.log("选中的电表号:", row.meterNumber);
+              }
+            });
+          } else {
+            console.log("没有找到表格组件，或者没有绑定的电表");
+          }
+          console.log("nextTick 执行结束");
+        });
+      }).catch(() => {
+        this.$message.error("获取电表号列表失败");
+      });
+    }
+
+    ,
+
+    handleMeterQuery() {
+      this.getMeters();
+    },
+
+    // 保存绑定（包括新增或修改）
     saveBinding() {
+      if (!this.selectedDevice) {
+        this.$message.warning("请先选择一个设备");
+        return;
+      }
       if (this.selectedMeters.length === 0) {
         this.$message.warning("请至少选择一个电表");
         return;
       }
-      const deviceId = this.selectedDevice.id;
-      bindDeviceMeters(deviceId, this.selectedMeters).then(() => {
-        this.$message.success("绑定成功！");
-        this.selectedMeters = [];
-      });
+
+      // 将选中的电表号数组转换为逗号分隔的字符串
+      const meterNumbers = this.selectedMeters.join(',');
+
+      // 判断是新增还是修改操作
+      if (this.boundMeters.length > 0) {
+        // 如果已有绑定的电表号，则为修改操作
+        this.$confirm('当前设备已经绑定电表，是否修改绑定？', '修改绑定', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }).then(() => {
+          // 调用后端的修改接口
+          bindDeviceMeters(this.selectedDevice.deviceNumber, meterNumbers).then(() => {
+            this.$message.success("绑定修改成功");
+            this.getBoundMeters();  // 重新获取绑定信息
+          }).catch(() => {
+            this.$message.error("绑定修改失败");
+          });
+        });
+      } else {
+        // 如果没有绑定的电表号，则为新增绑定操作
+        bindDeviceMeters(this.selectedDevice.deviceNumber, meterNumbers).then(() => {
+          this.$message.success("绑定成功");
+          this.getBoundMeters();  // 重新获取绑定信息
+        }).catch(() => {
+          this.$message.error("绑定失败");
+        });
+      }
     },
     submitForm() {
       this.$refs["form"].validate(valid => {
