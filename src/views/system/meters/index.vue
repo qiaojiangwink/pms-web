@@ -30,39 +30,6 @@
 				        />
 				      </el-form-item>
 				     </el-col>
-					<el-col :span="6">
-				      <el-form-item label="当前电量" prop="totalPowerUsage">
-				        <el-input
-				          v-model="queryParams.totalPowerUsage"
-				          placeholder="请输入当前电量"
-				          clearable
-				          size="small"
-				          @keyup.enter.native="handleQuery"
-				        />
-				      </el-form-item>
-				     </el-col>
-					<el-col :span="6">
-				      <el-form-item label="剩余电量" prop="remainingPower">
-				        <el-input
-				          v-model="queryParams.remainingPower"
-				          placeholder="请输入剩余电量"
-				          clearable
-				          size="small"
-				          @keyup.enter.native="handleQuery"
-				        />
-				      </el-form-item>
-				     </el-col>
-					<el-col :span="6">
-				      <el-form-item label="充值电量" prop="rechargePower">
-				        <el-input
-				          v-model="queryParams.rechargePower"
-				          placeholder="请输入充值电量"
-				          clearable
-				          size="small"
-				          @keyup.enter.native="handleQuery"
-				        />
-				      </el-form-item>
-				     </el-col>
 				      <el-col :span="6">
 					      <el-form-item label="最近抄表时间" prop="lastReadingTime">
 					        <el-date-picker clearable size="small"
@@ -78,18 +45,30 @@
                   <el-input v-model="form.status" placeholder="请输入状态" />
 					      </el-form-item>
 				      </el-col>
-					<el-col :span="6">
-				      <el-form-item label="类别" prop="category">
-				        <el-input
-				          v-model="queryParams.category"
-				          placeholder="请输入类别"
-				          clearable
-				          size="small"
-				          @keyup.enter.native="handleQuery"
-				        />
-				      </el-form-item>
-				     </el-col>
-					  <el-col :span="6">
+            <el-col :span="6">
+              <el-form-item label="地址" prop="address">
+                <el-input
+                  v-model="queryParams.address"
+                  placeholder="请输入地址"
+                  clearable
+                  size="small"
+                  @keyup.enter.native="handleQuery"
+                />
+              </el-form-item>
+            </el-col>
+
+            <el-col :span="6">
+              <el-form-item label="初始值" prop="initialValue">
+                <el-input
+                  v-model="queryParams.initialValue"
+                  placeholder="请输入初始值"
+                  clearable
+                  size="small"
+                  @keyup.enter.native="handleQuery"
+                />
+              </el-form-item>
+            </el-col>
+            <el-col :span="6">
 					      <el-form-item>
 					        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
 					        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -165,7 +144,9 @@
   				  <el-table-column label="状态" align="center" prop="status" />
   				  <el-table-column label="类别" align="center" prop="category" />
   				  <el-table-column label="备注" align="center" prop="notes" />
-			      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+            <el-table-column label="地址" align="center" prop="address" />
+            <el-table-column label="初始值" align="center" prop="initialValue" />
+            <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
 			        <template slot-scope="scope">
 			          <el-button
 			            size="mini"
@@ -216,14 +197,14 @@
         <el-form-item label="充值电量" prop="rechargePower">
           <el-input v-model="form.rechargePower" placeholder="请输入充值电量" />
         </el-form-item>
-        <el-form-item label="最近抄表" prop="lastReadingTime">
-          <el-date-picker clearable size="small"
-            v-model="form.lastReadingTime"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="选择最近抄表时间">
-          </el-date-picker>
-        </el-form-item>
+<!--        <el-form-item label="最近抄表" prop="lastReadingTime">-->
+<!--          <el-date-picker clearable size="small"-->
+<!--            v-model="form.lastReadingTime"-->
+<!--            type="date"-->
+<!--            value-format="yyyy-MM-dd"-->
+<!--            placeholder="选择最近抄表时间">-->
+<!--          </el-date-picker>-->
+<!--        </el-form-item>-->
         <el-form-item label="状态">
           <el-input v-model="form.status" placeholder="请输入状态" />
         </el-form-item>
@@ -233,6 +214,14 @@
         <el-form-item label="备注" prop="notes">
           <el-input v-model="form.notes" type="textarea" placeholder="请输入内容" />
         </el-form-item>
+        <el-form-item label="地址" prop="address">
+          <el-input v-model="form.address" placeholder="请输入地址" />
+        </el-form-item>
+
+        <el-form-item label="初始值" prop="initialValue">
+          <el-input v-model="form.initialValue" placeholder="请输入初始值" />
+        </el-form-item>
+
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -273,6 +262,8 @@ export default {
       queryParams: {
         currentPage: 1,
         pageSize: 10,
+        address: null,        // 新增查询字段
+        initialValue: null,  // 新增查询字段
         meterNumber: null,
         meterType: null,
         householdNumber: null,
@@ -285,7 +276,21 @@ export default {
         notes: null
       },
       // 表单参数
-      form: {},
+      form: {
+        id: null,
+        meterNumber: null,
+        meterType: null,
+        householdNumber: null,
+        totalPowerUsage: null,
+        remainingPower: null,
+        rechargePower: null,
+        lastReadingTime: null,
+        status: "0",
+        category: null,
+        notes: null,
+        address: null,        // 新增表单字段
+        initialValue: null    // 新增表单字段
+      },
       // 表单校验
       rules: {
       }
