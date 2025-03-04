@@ -361,6 +361,10 @@ export default {
       };
       this.resetForm("form");
     },
+    handleSelectionChangeMeters(selection) {
+      this.selectedMeters = selection.map(item => item.meterNumber);
+    },
+
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.id);
       this.selectedDevice = selection.length > 0 ? selection[0] : null;
@@ -369,43 +373,37 @@ export default {
 
       if (this.selectedDevice) {
         this.getMeters();
-        this.getBoundMeters();
+        this.getBoundMeters();  // 获取设备绑定的电表号
       } else {
         this.metersList = [];
         this.boundMeters = [];
         this.selectedMeters = [];
       }
     },
-    handleSelectionChangeMeters(selection) {
-      this.selectedMeters = selection.map(item => item.meterNumber);
-    },
+
+    // 获取设备绑定的电表号
+    // 获取设备已绑定的电表号
     getBoundMeters() {
       if (!this.selectedDevice) return;
 
-      // 调用获取设备绑定的电表号的 API
       getDeviceBoundMeters(this.selectedDevice.deviceNumber).then(response => {
-        console.log("后端返回的完整响应数据:", response);  // 打印完整响应数据
-        console.log("响应数据的 meterNumbers 字段:", response.meterNumbers);  // 打印 meterNumbers 字段
+        console.log("后端返回的完整响应数据:", response);
+        console.log("响应数据的 meterNumbers 字段:", response.meterNumbers);
 
         if (response && response.meterNumbers) {
-          const meterNumbers = response.meterNumbers.split(',').map(item => {
-            return item.trim();  // 移除可能存在的空格
-          });
+          const meterNumbers = response.meterNumbers.split(',').map(item => item.trim()); // 处理电表号并去除空格
+          console.log("拆分后的电表号数组:", meterNumbers);
 
-          console.log("拆分后的电表号数组:", meterNumbers);  // 打印拆分后的数组
-
-          this.boundMeters = meterNumbers;
+          this.boundMeters = meterNumbers; // 绑定电表号数组
 
           // 在表格中选中已绑定的电表
           this.$nextTick(() => {
-            console.log("nextTick 执行开始");
             const table = this.$refs.metersTable;
             if (table) {
-              table.clearSelection();
+              table.clearSelection();  // 清除之前选中的电表
 
               // 遍历电表列表，选中已绑定的电表
               this.metersList.forEach(row => {
-                // 确保电表号与拆分后的数组进行匹配
                 if (this.boundMeters.includes(row.meterNumber)) {
                   table.toggleRowSelection(row, true);  // 选中已绑定的电表
                   console.log("选中的电表号:", row.meterNumber);  // 打印选中的电表号
@@ -414,7 +412,6 @@ export default {
             } else {
               console.log("没有找到表格组件");
             }
-            console.log("nextTick 执行结束");
           });
         } else {
           console.log("未查询到绑定的电表，进行新增绑定操作");
@@ -423,7 +420,8 @@ export default {
       }).catch(error => {
         console.error("获取绑定的电表号失败:", error);
       });
-    },
+    }
+    ,
 
 // 获取电表号列表并自动选中已绑定的电表号
     getMeters() {
@@ -438,37 +436,30 @@ export default {
         console.log("加载的电表列表:", this.metersList);
 
         this.$nextTick(() => {
-          console.log("nextTick 执行开始");
-
           const table = this.$refs.metersTable;  // 获取电表列表的引用
-          if (table) {
-            console.log("找到表格组件");
-            table.clearSelection();
+          if (table && this.boundMeters.length > 0) {
+            table.clearSelection();  // 清除之前选中的电表
 
+            // 遍历电表列表，选中已绑定的电表
             this.metersList.forEach(row => {
-              // 比对电表号与绑定的电表号
               if (this.boundMeters.includes(row.meterNumber)) {
-                table.toggleRowSelection(row, true); // 选中已绑定的电表
+                table.toggleRowSelection(row, true);  // 选中已绑定的电表
                 console.log("选中的电表号:", row.meterNumber);
               }
             });
           } else {
             console.log("没有找到表格组件，或者没有绑定的电表");
           }
-          console.log("nextTick 执行结束");
         });
       }).catch(() => {
         this.$message.error("获取电表号列表失败");
       });
-    }
-
-    ,
-
+    },
     handleMeterQuery() {
       this.getMeters();
     },
 
-    // 保存绑定（包括新增或修改）
+    // 保存绑定（新增或修改设备的绑定电表号）
     saveBinding() {
       if (!this.selectedDevice) {
         this.$message.warning("请先选择一个设备");
@@ -482,32 +473,22 @@ export default {
       // 将选中的电表号数组转换为逗号分隔的字符串
       const meterNumbers = this.selectedMeters.join(',');
 
-      // 判断是新增还是修改操作
-      if (this.boundMeters.length > 0) {
-        // 如果已有绑定的电表号，则为修改操作
-        this.$confirm('当前设备已经绑定电表，是否修改绑定？', '修改绑定', {
-          confirmButtonText: '确定',
-          cancelButtonText: '取消',
-          type: 'warning'
-        }).then(() => {
-          // 调用后端的修改接口
-          bindDeviceMeters(this.selectedDevice.deviceNumber, meterNumbers).then(() => {
-            this.$message.success("绑定修改成功");
-            this.getBoundMeters();  // 重新获取绑定信息
-          }).catch(() => {
-            this.$message.error("绑定修改失败");
-          });
-        });
-      } else {
-        // 如果没有绑定的电表号，则为新增绑定操作
-        bindDeviceMeters(this.selectedDevice.deviceNumber, meterNumbers).then(() => {
+      // 判断是否已有绑定的电表号
+      const isUpdate = this.boundMeters.length > 0;  // 如果有绑定的电表，表示是修改操作
+
+      // 调用接口：如果是修改操作，传递 isUpdate 参数为 true
+      bindDeviceMeters(this.selectedDevice.deviceNumber, meterNumbers, isUpdate).then(() => {
+        if (isUpdate) {
+          this.$message.success("绑定修改成功");
+        } else {
           this.$message.success("绑定成功");
-          this.getBoundMeters();  // 重新获取绑定信息
-        }).catch(() => {
-          this.$message.error("绑定失败");
-        });
-      }
-    },
+        }
+        this.getBoundMeters();  // 重新获取绑定信息
+      }).catch(() => {
+        this.$message.error(isUpdate ? "绑定修改失败" : "绑定失败");
+      });
+    }
+    ,
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {

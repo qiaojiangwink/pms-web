@@ -61,16 +61,29 @@ export function getDeviceBoundMeters(deviceNumber) {
   });
 }
 
-// 绑定/更新设备电表（调用 saveBinding 接口）
-export function bindDeviceMeters(deviceNumber, meterNumbers) {
-  return request({
-    url: '/api/device-subtable/save',
-    method: 'post',
-    data: {
-      deviceNumber: deviceNumber,
-      meterNumbers: meterNumbers
-    }
-  });
+// 绑定/更新设备电表（调用不同接口）
+export function bindDeviceMeters(deviceNumber, meterNumbers, isUpdate = false) {
+  if (isUpdate) {
+    // 如果是更新操作，调用 update 接口
+    return request({
+      url: '/api/device-subtable/update',
+      method: 'put',
+      data: {
+        deviceNumber: deviceNumber,
+        meterNumbers: meterNumbers
+      }
+    });
+  } else {
+    // 如果是新增操作，调用 save 接口
+    return request({
+      url: '/api/device-subtable/save',
+      method: 'post',
+      data: {
+        deviceNumber: deviceNumber,
+        meterNumbers: meterNumbers
+      }
+    });
+  }
 }
 
 
