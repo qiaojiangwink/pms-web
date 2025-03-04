@@ -31,10 +31,10 @@
 				      </el-form-item>
 				     </el-col>
 					<el-col :span="6">
-				      <el-form-item label="用电总量" prop="totalPowerUsage">
+				      <el-form-item label="当前电量" prop="totalPowerUsage">
 				        <el-input
 				          v-model="queryParams.totalPowerUsage"
-				          placeholder="请输入用电总量"
+				          placeholder="请输入当前电量"
 				          clearable
 				          size="small"
 				          @keyup.enter.native="handleQuery"
@@ -154,7 +154,7 @@
   				  <el-table-column label="电表号" align="center" prop="meterNumber" />
   				  <el-table-column label="电表类型" align="center" prop="meterType" />
   				  <el-table-column label="户号" align="center" prop="householdNumber" />
-  				  <el-table-column label="用电总量" align="center" prop="totalPowerUsage" />
+  				  <el-table-column label="当前电量" align="center" prop="totalPowerUsage" />
   				  <el-table-column label="剩余电量" align="center" prop="remainingPower" />
   				  <el-table-column label="充值电量" align="center" prop="rechargePower" />
 			      <el-table-column label="最近抄表时间" align="center" prop="lastReadingTime" width="180">
@@ -207,8 +207,8 @@
         <el-form-item label="户号" prop="householdNumber">
           <el-input v-model="form.householdNumber" placeholder="请输入户号" />
         </el-form-item>
-        <el-form-item label="用电总量" prop="totalPowerUsage">
-          <el-input v-model="form.totalPowerUsage" placeholder="请输入用电总量" />
+        <el-form-item label="当前电量" prop="totalPowerUsage">
+          <el-input v-model="form.totalPowerUsage" placeholder="请输入当前电量" />
         </el-form-item>
         <el-form-item label="剩余电量" prop="remainingPower">
           <el-input v-model="form.remainingPower" placeholder="请输入剩余电量" />
