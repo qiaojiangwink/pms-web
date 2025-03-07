@@ -1,4 +1,5 @@
 import Vue from 'vue'
+import axios from 'axios';
 
 import Cookies from 'js-cookie'
 
@@ -27,6 +28,8 @@ import '@smallwei/avue/lib/index.css'
 //时间插件
 import moment from 'moment'//导入文件
 Vue.prototype.$moment = moment//赋值使用
+// 将 axios 挂载到 Vue 的原型中，便于全局使用
+Vue.prototype.$axios = axios;
 // 自定义表格工具组件
 import RightToolbar from "@/components/RightToolbar"
 // 富文本组件

@@ -123,7 +123,20 @@
 				        >导出</el-button>
 				      </el-col>
 
-				    </el-row>
+              <el-col :span="1.5">
+                <el-button
+                  type="info"
+                  plain
+                  icon="el-icon-edit"
+                  size="mini"
+                  :disabled="multiple"
+                @click="handleMeterReading"
+                v-hasPermi="['system:meters:read']"
+                >抄表</el-button>
+              </el-col>
+
+
+            </el-row>
 				     <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
 				 </div>
 
@@ -162,6 +175,13 @@
 			            @click="handleDelete(scope.row)"
 			            v-hasPermi="['system:meters:remove']"
 			          >删除</el-button>
+                <el-button
+                  size="mini"
+                  type="text"
+                  icon="el-icon-refresh"
+                  @click="handleMeterReading(scope.row)"
+                  v-hasPermi="['system:meters:read']"
+                >抄表</el-button>
 			        </template>
 			      </el-table-column>
 			    </JTable>
@@ -232,12 +252,14 @@
 </template>
 
 <script>
-import { listMeters, getMeters, delMeters, addMeters, updateMeters, exportMeters } from "@/api/system/meters";
+import { listMeters, getMeters, delMeters, addMeters, updateMeters, exportMeters,readMeter } from "@/api/system/meters";
+import axios from 'axios';
 
 export default {
   name: "Meters",
   data() {
     return {
+      selectedMeterNumber: null,  // 保存选中的电表号
       // 遮罩层
       loading: true,
       // 导出遮罩层
@@ -300,6 +322,33 @@ export default {
     this.getList();
   },
   methods: {
+    /** 处理抄表按钮的点击 */
+    /** 处理抄表按钮的点击 */
+    handleMeterReading() {
+      if (!this.selectedMeterNumber) {
+        this.$modal.msgError('请先选择电表');
+        return;
+      }
+
+      this.$modal.confirm('确定执行抄表操作吗？').then(() => {
+        const meterNumber = this.selectedMeterNumber;  // 使用选中的电表号
+        console.log("传递的电表号: ", meterNumber);  // 打印电表号，确保它被正确传递
+
+        // 调用后端接口发起抄表请求
+        readMeter(meterNumber).then(response => {
+          if (response.data === "ERx!") {
+            this.$modal.msgError('抄表失败');
+          } else {
+            this.$modal.msgSuccess('抄表成功');
+            this.getList();  // 刷新列表，后端会自动更新剩余电量
+          }
+        }).catch(() => {
+          this.$modal.msgError('抄表失败');
+        });
+      });
+    }
+
+    ,
     /** 查询电表管理列表 */
     getList() {
       this.loading = true;
@@ -341,11 +390,18 @@ export default {
       this.resetForm("queryForm");
       this.handleQuery();
     },
-    // 多选框选中数据
+    // 在handleSelectionChange方法中保存选中的电表号
     handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.id)
-      this.single = selection.length!==1
-      this.multiple = !selection.length
+      this.ids = selection.map(item => item.id);
+      this.single = selection.length !== 1;
+      this.multiple = !selection.length;
+
+      // 确保选择了电表后，获取并保存电表号
+      if (selection.length > 0) {
+        const selectedMeter = selection[0]; // 只选择单个电表
+        this.selectedMeterNumber = selectedMeter.meterNumber;  // 保存电表号
+        console.log("选中的电表号: ", this.selectedMeterNumber);  // 打印选择的电表号
+      }
     },
     /** 新增按钮操作 */
     handleAdd() {

@@ -51,3 +51,15 @@ export function exportMeters(query) {
     params: query
   })
 }
+
+// 抄表接口
+export function readMeter(meterNumber, householdNumber) {
+  return request({
+    url: '/system/meters/read',
+    method: 'post',
+    data: {
+      meterNumber: meterNumber,
+      householdNumber: householdNumber
+    }
+  })
+}
