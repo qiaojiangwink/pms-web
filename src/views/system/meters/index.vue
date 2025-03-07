@@ -30,44 +30,6 @@
 				        />
 				      </el-form-item>
 				     </el-col>
-				      <el-col :span="6">
-					      <el-form-item label="最近抄表时间" prop="lastReadingTime">
-					        <el-date-picker clearable size="small"
-					          v-model="queryParams.lastReadingTime"
-					          type="date"
-					          value-format="yyyy-MM-dd"
-					          placeholder="选择最近抄表时间">
-					        </el-date-picker>
-					      </el-form-item>
-				      </el-col>
-				      <el-col :span="6">
-					      <el-form-item label="状态" prop="status">
-                  <el-input v-model="form.status" placeholder="请输入状态" />
-					      </el-form-item>
-				      </el-col>
-            <el-col :span="6">
-              <el-form-item label="地址" prop="address">
-                <el-input
-                  v-model="queryParams.address"
-                  placeholder="请输入地址"
-                  clearable
-                  size="small"
-                  @keyup.enter.native="handleQuery"
-                />
-              </el-form-item>
-            </el-col>
-
-            <el-col :span="6">
-              <el-form-item label="初始值" prop="initialValue">
-                <el-input
-                  v-model="queryParams.initialValue"
-                  placeholder="请输入初始值"
-                  clearable
-                  size="small"
-                  @keyup.enter.native="handleQuery"
-                />
-              </el-form-item>
-            </el-col>
             <el-col :span="6">
 					      <el-form-item>
 					        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -110,17 +72,6 @@
 				          @click="handleDelete"
 				          v-hasPermi="['system:meters:remove']"
 				        >删除</el-button>
-				      </el-col>
-				      <el-col :span="1.5">
-				        <el-button
-				          type="warning"
-				          plain
-				          icon="el-icon-download"
-				          size="mini"
-				          :loading="exportLoading"
-				          @click="handleExport"
-				          v-hasPermi="['system:meters:export']"
-				        >导出</el-button>
 				      </el-col>
 
               <el-col :span="1.5">
@@ -217,14 +168,6 @@
         <el-form-item label="充值电量" prop="rechargePower">
           <el-input v-model="form.rechargePower" placeholder="请输入充值电量" />
         </el-form-item>
-<!--        <el-form-item label="最近抄表" prop="lastReadingTime">-->
-<!--          <el-date-picker clearable size="small"-->
-<!--            v-model="form.lastReadingTime"-->
-<!--            type="date"-->
-<!--            value-format="yyyy-MM-dd"-->
-<!--            placeholder="选择最近抄表时间">-->
-<!--          </el-date-picker>-->
-<!--        </el-form-item>-->
         <el-form-item label="状态">
           <el-input v-model="form.status" placeholder="请输入状态" />
         </el-form-item>
@@ -253,7 +196,6 @@
 
 <script>
 import { listMeters, getMeters, delMeters, addMeters, updateMeters, exportMeters,readMeter } from "@/api/system/meters";
-import axios from 'axios';
 
 export default {
   name: "Meters",
@@ -448,18 +390,8 @@ export default {
         this.getList();
         this.$modal.msgSuccess("删除成功");
       }).catch(() => {});
-    },
-    /** 导出按钮操作 */
-    handleExport() {
-      const queryParams = this.queryParams;
-      this.$modal.confirm('是否确认导出所有电表管理数据项？').then(() => {
-        this.exportLoading = true;
-        return exportMeters(queryParams);
-      }).then(response => {
-        this.$download.name(response.msg);
-        this.exportLoading = false;
-      }).catch(() => {});
     }
+
   }
 };
 </script>
