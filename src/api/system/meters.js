@@ -57,9 +57,15 @@ export function readMeter(meterNumber, householdNumber) {
   return request({
     url: '/system/meters/read',
     method: 'post',
-    data: {
-      meterNumber: meterNumber,
-      householdNumber: householdNumber
-    }
+    data: { meterNumber, householdNumber }
+  })
+}
+
+// 写表操作
+export function writeMeter(meterNumber, householdNumber, remainingPower) {
+  return request({
+    url: '/system/meters/write',
+    method: 'post',
+    data: { meterNumber, householdNumber, remainingPower }
   })
 }

@@ -133,6 +133,13 @@
                   @click="handleMeterReading(scope.row)"
                   v-hasPermi="['system:meters:read']"
                 >抄表</el-button>
+                <el-button
+                  size="mini"
+                  type="text"
+                  icon="el-icon-edit"
+                  @click="handleWriteMeter(scope.row)"
+                  v-hasPermi="['system:meters:write']"
+                >写表</el-button>
 			        </template>
 			      </el-table-column>
 			    </JTable>
@@ -191,11 +198,30 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+
+    <!-- 写表对话框 -->
+    <el-dialog title="写剩余电量" :visible.sync="writeDialogVisible" width="400px" append-to-body :close-on-click-modal="false">
+      <el-form ref="writeForm" :model="writeForm" label-width="100px">
+        <el-form-item label="电表号">
+          <el-input v-model="writeForm.meterNumber" disabled />
+        </el-form-item>
+        <el-form-item label="户号">
+          <el-input v-model="writeForm.householdNumber" disabled />
+        </el-form-item>
+        <el-form-item label="剩余电量" prop="remainingPower">
+          <el-input v-model="writeForm.remainingPower" placeholder="请输入剩余电量" />
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="submitWriteForm">确 定</el-button>
+        <el-button @click="cancelWriteDialog">取 消</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import { listMeters, getMeters, delMeters, addMeters, updateMeters, exportMeters,readMeter } from "@/api/system/meters";
+import { listMeters, getMeters, delMeters, addMeters, updateMeters, exportMeters, readMeter, writeMeter } from "@/api/system/meters";
 
 export default {
   name: "Meters",
@@ -257,6 +283,12 @@ export default {
       },
       // 表单校验
       rules: {
+      },
+      writeDialogVisible: false,
+      writeForm: {
+        meterNumber: null,
+        householdNumber: null,
+        remainingPower: null
       }
     };
   },
@@ -390,8 +422,40 @@ export default {
         this.getList();
         this.$modal.msgSuccess("删除成功");
       }).catch(() => {});
+    },
+    handleWriteMeter(row) {
+      this.writeForm.meterNumber = row.meterNumber;
+      this.writeForm.householdNumber = row.householdNumber;
+      this.writeForm.remainingPower = row.remainingPower; // Set current value as default
+      this.writeDialogVisible = true;
+    },
+    submitWriteForm() {
+      if (!this.writeForm.remainingPower) {
+        this.$modal.msgError('请输入剩余电量');
+        return;
+      }
+      
+      const { meterNumber, householdNumber, remainingPower } = this.writeForm;
+      writeMeter(meterNumber, householdNumber, remainingPower).then(response => {
+        this.$modal.msgSuccess("写表成功");
+        this.writeDialogVisible = false;
+        this.getList();
+      }).catch(() => {
+        this.$modal.msgError("写表失败");
+      });
+    },
+    cancelWriteDialog() {
+      this.writeDialogVisible = false;
+      this.resetWriteForm();
+    },
+    resetWriteForm() {
+      this.writeForm = {
+        meterNumber: null,
+        householdNumber: null,
+        remainingPower: null
+      };
+      this.resetForm("writeForm");
     }
-
   }
 };
 </script>
