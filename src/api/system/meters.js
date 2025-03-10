@@ -69,3 +69,21 @@ export function writeMeter(meterNumber, householdNumber, remainingPower) {
     data: { meterNumber, householdNumber, remainingPower }
   })
 }
+
+// 分合闸控制
+export function switchControl(meterNumber, householdNumber, switchCommand) {
+  return request({
+    url: '/system/meters/switch',
+    method: 'post',
+    data: { meterNumber, householdNumber, switchCommand }
+  })
+}
+
+// 功率设置
+export function setPower(meterNumber, householdNumber, powerSetting) {
+  return request({
+    url: '/system/meters/power',
+    method: 'post',
+    data: { meterNumber, householdNumber, powerSetting }
+  })
+}

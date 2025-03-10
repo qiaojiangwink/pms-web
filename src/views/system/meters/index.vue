@@ -140,6 +140,20 @@
                   @click="handleWriteMeter(scope.row)"
                   v-hasPermi="['system:meters:write']"
                 >写表</el-button>
+                <el-button
+                  size="mini"
+                  type="text"
+                  icon="el-icon-switch-button"
+                  @click="handleSwitchControl(scope.row)"
+                  v-hasPermi="['system:meters:switch']"
+                >分合闸</el-button>
+                <el-button
+                  size="mini"
+                  type="text"
+                  icon="el-icon-setting"
+                  @click="handlePowerSetting(scope.row)"
+                  v-hasPermi="['system:meters:power']"
+                >功率</el-button>
 			        </template>
 			      </el-table-column>
 			    </JTable>
@@ -217,11 +231,55 @@
         <el-button @click="cancelWriteDialog">取 消</el-button>
       </div>
     </el-dialog>
+
+    <!-- 分合闸对话框 -->
+    <el-dialog title="电表分合闸控制" :visible.sync="switchDialogVisible" width="400px" append-to-body :close-on-click-modal="false">
+      <el-form ref="switchForm" :model="switchForm" label-width="100px">
+        <el-form-item label="电表号">
+          <el-input v-model="switchForm.meterNumber" disabled />
+        </el-form-item>
+        <el-form-item label="户号">
+          <el-input v-model="switchForm.householdNumber" disabled />
+        </el-form-item>
+        <el-form-item label="控制命令" prop="switchCommand">
+          <el-select v-model="switchForm.switchCommand" placeholder="请选择">
+            <el-option label="分闸" value="10"></el-option>
+            <el-option label="合闸" value="20"></el-option>
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="submitSwitchForm">确 定</el-button>
+        <el-button @click="cancelSwitchDialog">取 消</el-button>
+      </div>
+    </el-dialog>
+
+    <!-- 功率设置对话框 -->
+    <el-dialog title="电表功率设置" :visible.sync="powerDialogVisible" width="400px" append-to-body :close-on-click-modal="false">
+      <el-form ref="powerForm" :model="powerForm" label-width="100px">
+        <el-form-item label="电表号">
+          <el-input v-model="powerForm.meterNumber" disabled />
+        </el-form-item>
+        <el-form-item label="户号">
+          <el-input v-model="powerForm.householdNumber" disabled />
+        </el-form-item>
+        <el-form-item label="功率设置" prop="powerSetting">
+          <el-select v-model="powerForm.powerSetting" placeholder="请选择">
+            <el-option label="300W" value="01"></el-option>
+            <el-option label="350W" value="02"></el-option>
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="submitPowerForm">确 定</el-button>
+        <el-button @click="cancelPowerDialog">取 消</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import { listMeters, getMeters, delMeters, addMeters, updateMeters, exportMeters, readMeter, writeMeter } from "@/api/system/meters";
+import { listMeters, getMeters, delMeters, addMeters, updateMeters, exportMeters, readMeter, writeMeter, switchControl, setPower } from "@/api/system/meters";
 
 export default {
   name: "Meters",
@@ -289,6 +347,18 @@ export default {
         meterNumber: null,
         householdNumber: null,
         remainingPower: null
+      },
+      switchDialogVisible: false,
+      switchForm: {
+        meterNumber: null,
+        householdNumber: null,
+        switchCommand: null
+      },
+      powerDialogVisible: false,
+      powerForm: {
+        meterNumber: null,
+        householdNumber: null,
+        powerSetting: null
       }
     };
   },
@@ -466,6 +536,18 @@ export default {
       this.writeForm.remainingPower = row.remainingPower; // Set current value as default
       this.writeDialogVisible = true;
     },
+    handleSwitchControl(row) {
+      this.switchForm.meterNumber = row.meterNumber;
+      this.switchForm.householdNumber = row.householdNumber;
+      this.switchForm.switchCommand = null; // 不设置默认值，让用户必须选择
+      this.switchDialogVisible = true;
+    },
+    handlePowerSetting(row) {
+      this.powerForm.meterNumber = row.meterNumber;
+      this.powerForm.householdNumber = row.householdNumber;
+      this.powerForm.powerSetting = null; // 不设置默认值，让用户必须选择
+      this.powerDialogVisible = true;
+    },
     submitWriteForm() {
       // 1. 必填校验
       if (!this.writeForm.remainingPower) {
@@ -512,9 +594,95 @@ export default {
         this.$modal.msgError(error.message || '写表请求失败，请检查网络连接');
       });
     },
+    submitSwitchForm() {
+      // 必填校验
+      if (!this.switchForm.switchCommand) {
+        this.$modal.msgError('请选择控制命令');
+        return;
+      }
+
+      // 显示加载中提示
+      const loadingInstance = this.$loading({
+        lock: true,
+        text: '处理中，请稍候...',
+        spinner: 'el-icon-loading',
+        background: 'rgba(0, 0, 0, 0.7)'
+      });
+
+      const { meterNumber, householdNumber, switchCommand } = this.switchForm;
+      switchControl(meterNumber, householdNumber, switchCommand).then(response => {
+        loadingInstance.close();
+        console.log("分合闸响应:", response);
+
+        // 处理各种可能的错误情况
+        if (response === "操作成功" || (response.data && response.data === "操作成功")) {
+          this.$modal.msgSuccess("操作成功");
+          this.switchDialogVisible = false;
+          this.getList();
+        } else {
+          // 尝试多种可能的响应格式获取错误信息
+          let errorMsg = response;
+          if (typeof response === 'object') {
+            errorMsg = response.data || response.msg || response.message || JSON.stringify(response);
+          }
+          this.$modal.msgError(errorMsg);
+        }
+      }).catch((error) => {
+        loadingInstance.close();
+        console.error('分合闸请求失败:', error);
+        this.$modal.msgError(error.message || '分合闸请求失败，请检查网络连接');
+      });
+    },
+    submitPowerForm() {
+      // 必填校验
+      if (!this.powerForm.powerSetting) {
+        this.$modal.msgError('请选择功率设置');
+        return;
+      }
+
+      // 显示加载中提示
+      const loadingInstance = this.$loading({
+        lock: true,
+        text: '设置中，请稍候...',
+        spinner: 'el-icon-loading',
+        background: 'rgba(0, 0, 0, 0.7)'
+      });
+
+      const { meterNumber, householdNumber, powerSetting } = this.powerForm;
+      setPower(meterNumber, householdNumber, powerSetting).then(response => {
+        loadingInstance.close();
+        console.log("功率设置响应:", response);
+
+        // 处理各种可能的错误情况
+        if (response === "设置成功" || (response.data && response.data === "设置成功")) {
+          this.$modal.msgSuccess("功率设置成功");
+          this.powerDialogVisible = false;
+          this.getList();
+        } else {
+          // 尝试多种可能的响应格式获取错误信息
+          let errorMsg = response;
+          if (typeof response === 'object') {
+            errorMsg = response.data || response.msg || response.message || JSON.stringify(response);
+          }
+          this.$modal.msgError(errorMsg);
+        }
+      }).catch((error) => {
+        loadingInstance.close();
+        console.error('功率设置请求失败:', error);
+        this.$modal.msgError(error.message || '功率设置请求失败，请检查网络连接');
+      });
+    },
     cancelWriteDialog() {
       this.writeDialogVisible = false;
       this.resetWriteForm();
+    },
+    cancelSwitchDialog() {
+      this.switchDialogVisible = false;
+      this.resetSwitchForm();
+    },
+    cancelPowerDialog() {
+      this.powerDialogVisible = false;
+      this.resetPowerForm();
     },
     resetWriteForm() {
       this.writeForm = {
@@ -523,6 +691,22 @@ export default {
         remainingPower: null
       };
       this.resetForm("writeForm");
+    },
+    resetSwitchForm() {
+      this.switchForm = {
+        meterNumber: null,
+        householdNumber: null,
+        switchCommand: null
+      };
+      // 不需要调用this.resetForm，因为该组件不一定存在
+    },
+    resetPowerForm() {
+      this.powerForm = {
+        meterNumber: null,
+        householdNumber: null,
+        powerSetting: null
+      };
+      // 不需要调用this.resetForm，因为该组件不一定存在
     }
   }
 };
