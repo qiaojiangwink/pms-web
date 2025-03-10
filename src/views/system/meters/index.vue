@@ -3,7 +3,7 @@
         <div class="Jcommon-layout-center">
             <el-row class="Jcommon-search-box" :gutter="16">
     			<el-form :model="queryParams" ref="queryForm" v-show="showSearch">
-					<el-col :span="6">
+					<el-col :span="4">
 				      <el-form-item label="电表号" prop="meterNumber">
 				        <el-input
 				          v-model="queryParams.meterNumber"
@@ -14,12 +14,12 @@
 				        />
 				      </el-form-item>
 				     </el-col>
-				      <el-col :span="6">
+				      <el-col :span="4">
 					      <el-form-item label="电表类型" prop="meterType">
                   <el-input v-model="form.meterType" placeholder="请输入电表类型" />
 					      </el-form-item>
 				      </el-col>
-					<el-col :span="6">
+					<el-col :span="4">
 				      <el-form-item label="户号" prop="householdNumber">
 				        <el-input
 				          v-model="queryParams.householdNumber"
@@ -80,8 +80,8 @@
                   plain
                   icon="el-icon-edit"
                   size="mini"
-                  :disabled="multiple"
-                @click="handleMeterReading"
+                  :disabled="single"
+                @click="handleMeterReading()"
                 v-hasPermi="['system:meters:read']"
                 >抄表</el-button>
               </el-col>
@@ -297,32 +297,69 @@ export default {
   },
   methods: {
     /** 处理抄表按钮的点击 */
-    /** 处理抄表按钮的点击 */
-    handleMeterReading() {
-      if (!this.selectedMeterNumber) {
-        this.$modal.msgError('请先选择电表');
-        return;
+    handleMeterReading(row) {
+      let meterNumber;
+      let householdNumber;
+
+      // 如果传入了行数据，直接使用行的电表号和户号
+      if (row && row.meterNumber) {
+        meterNumber = row.meterNumber;
+        householdNumber = row.householdNumber;
+      } else {
+        // 否则使用选中的电表号（用于顶部按钮）
+        if (!this.selectedMeterNumber) {
+          this.$modal.msgError('请先选择电表');
+          return;
+        }
+
+        // 查找选中行的完整数据
+        const selectedRow = this.metersList.find(item => item.meterNumber === this.selectedMeterNumber);
+        if (selectedRow) {
+          meterNumber = selectedRow.meterNumber;
+          householdNumber = selectedRow.householdNumber;
+        } else {
+          meterNumber = this.selectedMeterNumber;
+        }
       }
 
       this.$modal.confirm('确定执行抄表操作吗？').then(() => {
-        const meterNumber = this.selectedMeterNumber;  // 使用选中的电表号
-        console.log("传递的电表号: ", meterNumber);  // 打印电表号，确保它被正确传递
+        console.log("传递的电表号: ", meterNumber, "户号: ", householdNumber);  // 打印电表号和户号
+
+        // 显示加载中提示
+        const loadingInstance = this.$loading({
+          lock: true,
+          text: '抄表中，请稍候...',
+          spinner: 'el-icon-loading',
+          background: 'rgba(0, 0, 0, 0.7)'
+        });
 
         // 调用后端接口发起抄表请求
-        readMeter(meterNumber).then(response => {
-          if (response.data === "ERx!") {
-            this.$modal.msgError('抄表失败');
-          } else {
+        readMeter(meterNumber, householdNumber).then(response => {
+          loadingInstance.close();
+          // 输出完整响应以便调试
+          console.log("抄表响应:", response);
+
+          // 处理各种可能的错误情况
+          if (response === "抄表成功" || (response.data && response.data === "抄表成功")) {
             this.$modal.msgSuccess('抄表成功');
             this.getList();  // 刷新列表，后端会自动更新剩余电量
+          } else {
+            // 尝试多种可能的响应格式获取错误信息
+            let errorMsg = response;
+            if (typeof response === 'object') {
+              errorMsg = response.data || response.msg || response.message || JSON.stringify(response);
+            }
+            this.$modal.msgError(errorMsg);
           }
-        }).catch(() => {
-          this.$modal.msgError('抄表失败');
+        }).catch((error) => {
+          loadingInstance.close();
+          console.error('抄表请求失败:', error);
+          this.$modal.msgError(error.message || '抄表请求失败，请检查网络连接');
         });
+      }).catch(() => {
+        // 用户取消操作，不做任何处理
       });
-    }
-
-    ,
+    },
     /** 查询电表管理列表 */
     getList() {
       this.loading = true;
@@ -430,18 +467,49 @@ export default {
       this.writeDialogVisible = true;
     },
     submitWriteForm() {
+      // 1. 必填校验
       if (!this.writeForm.remainingPower) {
         this.$modal.msgError('请输入剩余电量');
         return;
       }
-      
+      // // 2. 必须是四位数字的校验（例如 0123, 1234）  可以不用了
+      // if (!/^\d{4}$/.test(this.writeForm.remainingPower)) {
+      //   this.$modal.msgError('剩余电量必须是4位数字（如 0123、1234）');
+      //   return;
+      // }
+
+      // 显示加载中提示
+      const loadingInstance = this.$loading({
+        lock: true,
+        text: '写表中，请稍候...',
+        spinner: 'el-icon-loading',
+        background: 'rgba(0, 0, 0, 0.7)'
+      });
+
       const { meterNumber, householdNumber, remainingPower } = this.writeForm;
       writeMeter(meterNumber, householdNumber, remainingPower).then(response => {
-        this.$modal.msgSuccess("写表成功");
-        this.writeDialogVisible = false;
-        this.getList();
-      }).catch(() => {
-        this.$modal.msgError("写表失败");
+        loadingInstance.close();
+        // 输出完整响应以便调试
+        console.log("写表响应:", response);
+
+        // 处理各种可能的错误情况
+        if (response === "写表成功" || (response.data && response.data === "写表成功")) {
+          this.$modal.msgSuccess("写表成功");
+          this.writeDialogVisible = false;
+          this.getList();
+        } else {
+          // 尝试多种可能的响应格式获取错误信息
+          let errorMsg = response;
+          if (typeof response === 'object') {
+            errorMsg = response.data || response.msg || response.message || JSON.stringify(response);
+          }
+          this.$modal.msgError(errorMsg);
+          // 错误时不关闭对话框，让用户可以修改后重试
+        }
+      }).catch((error) => {
+        loadingInstance.close();
+        console.error('写表请求失败:', error);
+        this.$modal.msgError(error.message || '写表请求失败，请检查网络连接');
       });
     },
     cancelWriteDialog() {

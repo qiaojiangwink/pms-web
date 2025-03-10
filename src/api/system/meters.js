@@ -52,7 +52,7 @@ export function exportMeters(query) {
   })
 }
 
-// 抄表接口
+// 抄表操作
 export function readMeter(meterNumber, householdNumber) {
   return request({
     url: '/system/meters/read',
