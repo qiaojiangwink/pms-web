@@ -53,37 +53,37 @@ export function exportMeters(query) {
 }
 
 // 抄表操作
-export function readMeter(meterNumber, householdNumber) {
+export function readMeter(meterNumber, householdNumber, meterType) {
   return request({
     url: '/system/meters/read',
     method: 'post',
-    data: { meterNumber, householdNumber }
+    data: { meterNumber, householdNumber, meterType }
   })
 }
 
 // 写表操作
-export function writeMeter(meterNumber, householdNumber, remainingPower) {
+export function writeMeter(meterNumber, householdNumber, remainingPower, meterType) {
   return request({
     url: '/system/meters/write',
     method: 'post',
-    data: { meterNumber, householdNumber, remainingPower }
+    data: { meterNumber, householdNumber, remainingPower, meterType }
   })
 }
 
 // 分合闸控制
-export function switchControl(meterNumber, householdNumber, switchCommand) {
+export function switchControl(meterNumber, householdNumber, switchCommand, meterType) {
   return request({
     url: '/system/meters/switch',
     method: 'post',
-    data: { meterNumber, householdNumber, switchCommand }
+    data: { meterNumber, householdNumber, switchCommand, meterType }
   })
 }
 
 // 功率设置
-export function setPower(meterNumber, householdNumber, powerSetting) {
+export function setPower(meterNumber, householdNumber, powerSetting, meterType) {
   return request({
     url: '/system/meters/power',
     method: 'post',
-    data: { meterNumber, householdNumber, powerSetting }
+    data: { meterNumber, householdNumber, powerSetting, meterType }
   })
 }

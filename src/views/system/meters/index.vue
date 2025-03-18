@@ -369,11 +369,13 @@ export default {
     handleMeterReading(row) {
       let meterNumber;
       let householdNumber;
+      let meterType;  // 用于存储收发器id（meterType）
 
       // 如果传入了行数据，直接使用行的电表号和户号
       if (row && row.meterNumber) {
         meterNumber = row.meterNumber;
         householdNumber = row.householdNumber;
+        meterType = row.meterType;  // 获取收发器ID
       } else {
         // 否则使用选中的电表号（用于顶部按钮）
         if (!this.selectedMeterNumber) {
@@ -386,13 +388,14 @@ export default {
         if (selectedRow) {
           meterNumber = selectedRow.meterNumber;
           householdNumber = selectedRow.householdNumber;
+          meterType = selectedRow.meterType;  // 获取收发器ID
         } else {
           meterNumber = this.selectedMeterNumber;
         }
       }
 
       this.$modal.confirm('确定执行抄表操作吗？').then(() => {
-        console.log("传递的电表号: ", meterNumber, "户号: ", householdNumber);  // 打印电表号和户号
+        console.log("传递的电表号: ", meterNumber, "户号: ", householdNumber, "收发器id: ", meterType);  // 打印电表号和户号
 
         // 显示加载中提示
         const loadingInstance = this.$loading({
@@ -402,18 +405,15 @@ export default {
           background: 'rgba(0, 0, 0, 0.7)'
         });
 
-        // 调用后端接口发起抄表请求
-        readMeter(meterNumber, householdNumber).then(response => {
+        // 调用后端接口发起抄表请求，传递meterType
+        readMeter(meterNumber, householdNumber, meterType).then(response => {
           loadingInstance.close();
-          // 输出完整响应以便调试
           console.log("抄表响应:", response);
 
-          // 处理各种可能的错误情况
           if (response === "抄表成功" || (response.data && response.data === "抄表成功")) {
             this.$modal.msgSuccess('抄表成功');
             this.getList();  // 刷新列表，后端会自动更新剩余电量
           } else {
-            // 尝试多种可能的响应格式获取错误信息
             let errorMsg = response;
             if (typeof response === 'object') {
               errorMsg = response.data || response.msg || response.message || JSON.stringify(response);
@@ -533,18 +533,24 @@ export default {
       this.writeForm.meterNumber = row.meterNumber;
       this.writeForm.householdNumber = row.householdNumber;
       this.writeForm.remainingPower = row.remainingPower; // Set current value as default
+      this.writeForm.meterType = row.meterType;  // 获取并设置收发器id
+
       this.writeDialogVisible = true;
     },
     handleSwitchControl(row) {
       this.switchForm.meterNumber = row.meterNumber;
       this.switchForm.householdNumber = row.householdNumber;
       this.switchForm.switchCommand = null; // 不设置默认值，让用户必须选择
+      this.switchForm.meterType = row.meterType;  // 获取并设置收发器id
+
       this.switchDialogVisible = true;
     },
     handlePowerSetting(row) {
       this.powerForm.meterNumber = row.meterNumber;
       this.powerForm.householdNumber = row.householdNumber;
       this.powerForm.powerSetting = null; // 不设置默认值，让用户必须选择
+      this.powerForm.meterType = row.meterType;  // 获取并设置收发器id
+
       this.powerDialogVisible = true;
     },
     submitWriteForm() {
@@ -553,11 +559,6 @@ export default {
         this.$modal.msgError('请输入剩余电量');
         return;
       }
-      // // 2. 必须是四位数字的校验（例如 0123, 1234）  可以不用了
-      // if (!/^\d{4}$/.test(this.writeForm.remainingPower)) {
-      //   this.$modal.msgError('剩余电量必须是4位数字（如 0123、1234）');
-      //   return;
-      // }
 
       // 显示加载中提示
       const loadingInstance = this.$loading({
@@ -567,25 +568,22 @@ export default {
         background: 'rgba(0, 0, 0, 0.7)'
       });
 
-      const { meterNumber, householdNumber, remainingPower } = this.writeForm;
-      writeMeter(meterNumber, householdNumber, remainingPower).then(response => {
+      // 确保将 meterType 传递给后端
+      const { meterNumber, householdNumber, remainingPower, meterType } = this.writeForm;
+      writeMeter(meterNumber, householdNumber, remainingPower, meterType).then(response => {
         loadingInstance.close();
-        // 输出完整响应以便调试
         console.log("写表响应:", response);
 
-        // 处理各种可能的错误情况
         if (response === "写表成功" || (response.data && response.data === "写表成功")) {
           this.$modal.msgSuccess("写表成功");
           this.writeDialogVisible = false;
           this.getList();
         } else {
-          // 尝试多种可能的响应格式获取错误信息
           let errorMsg = response;
           if (typeof response === 'object') {
             errorMsg = response.data || response.msg || response.message || JSON.stringify(response);
           }
           this.$modal.msgError(errorMsg);
-          // 错误时不关闭对话框，让用户可以修改后重试
         }
       }).catch((error) => {
         loadingInstance.close();
@@ -608,18 +606,17 @@ export default {
         background: 'rgba(0, 0, 0, 0.7)'
       });
 
-      const { meterNumber, householdNumber, switchCommand } = this.switchForm;
-      switchControl(meterNumber, householdNumber, switchCommand).then(response => {
+      // 确保将 meterType 传递给后端
+      const { meterNumber, householdNumber, switchCommand, meterType } = this.switchForm;
+      switchControl(meterNumber, householdNumber, switchCommand, meterType).then(response => {
         loadingInstance.close();
         console.log("分合闸响应:", response);
 
-        // 处理各种可能的错误情况
         if (response === "操作成功" || (response.data && response.data === "操作成功")) {
           this.$modal.msgSuccess("操作成功");
           this.switchDialogVisible = false;
           this.getList();
         } else {
-          // 尝试多种可能的响应格式获取错误信息
           let errorMsg = response;
           if (typeof response === 'object') {
             errorMsg = response.data || response.msg || response.message || JSON.stringify(response);
@@ -631,7 +628,8 @@ export default {
         console.error('分合闸请求失败:', error);
         this.$modal.msgError(error.message || '分合闸请求失败，请检查网络连接');
       });
-    },
+    }
+    ,
     submitPowerForm() {
       // 必填校验
       if (!this.powerForm.powerSetting) {
@@ -647,18 +645,17 @@ export default {
         background: 'rgba(0, 0, 0, 0.7)'
       });
 
-      const { meterNumber, householdNumber, powerSetting } = this.powerForm;
-      setPower(meterNumber, householdNumber, powerSetting).then(response => {
+      // 确保将 meterType 传递给后端
+      const { meterNumber, householdNumber, powerSetting, meterType } = this.powerForm;
+      setPower(meterNumber, householdNumber, powerSetting, meterType).then(response => {
         loadingInstance.close();
         console.log("功率设置响应:", response);
 
-        // 处理各种可能的错误情况
         if (response === "设置成功" || (response.data && response.data === "设置成功")) {
           this.$modal.msgSuccess("功率设置成功");
           this.powerDialogVisible = false;
           this.getList();
         } else {
-          // 尝试多种可能的响应格式获取错误信息
           let errorMsg = response;
           if (typeof response === 'object') {
             errorMsg = response.data || response.msg || response.message || JSON.stringify(response);
@@ -670,7 +667,8 @@ export default {
         console.error('功率设置请求失败:', error);
         this.$modal.msgError(error.message || '功率设置请求失败，请检查网络连接');
       });
-    },
+    }
+    ,
     cancelWriteDialog() {
       this.writeDialogVisible = false;
       this.resetWriteForm();
