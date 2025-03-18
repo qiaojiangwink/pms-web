@@ -15,8 +15,8 @@
 				      </el-form-item>
 				     </el-col>
 				      <el-col :span="4">
-					      <el-form-item label="电表类型" prop="meterType">
-                  <el-input v-model="form.meterType" placeholder="请输入电表类型" />
+					      <el-form-item label="收发器id" prop="meterType">
+                  <el-input v-model="form.meterType" placeholder="请输入收发器id" />
 					      </el-form-item>
 				      </el-col>
 					<el-col :span="4">
@@ -95,7 +95,8 @@
 			      <el-table-column type="selection" width="55" align="center" />
 				  <el-table-column label="id" align="center" prop="id" v-if="false" />
   				  <el-table-column label="电表号" align="center" prop="meterNumber" />
-  				  <el-table-column label="电表类型" align="center" prop="meterType" />
+  				  <el-table-column label="收发器id" align="center" prop="meterType" />
+            <el-table-column label="地址" align="center" prop="address" />
   				  <el-table-column label="户号" align="center" prop="householdNumber" />
   				  <el-table-column label="当前电量" align="center" prop="totalPowerUsage" />
   				  <el-table-column label="剩余电量" align="center" prop="remainingPower" />
@@ -108,7 +109,6 @@
   				  <el-table-column label="状态" align="center" prop="status" />
   				  <el-table-column label="类别" align="center" prop="category" />
   				  <el-table-column label="备注" align="center" prop="notes" />
-            <el-table-column label="地址" align="center" prop="address" />
             <el-table-column label="初始值" align="center" prop="initialValue" />
             <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
 			        <template slot-scope="scope">
@@ -174,8 +174,11 @@
         <el-form-item label="电表号" prop="meterNumber">
           <el-input v-model="form.meterNumber" placeholder="请输入电表号" />
         </el-form-item>
-        <el-form-item label="电表类型" prop="meterType">
-            <el-input v-model="form.meterType" placeholder="请输入电表类型" />
+        <el-form-item label="收发器id" prop="meterType">
+            <el-input v-model="form.meterType" placeholder="请输入收发器id" />
+        </el-form-item>
+        <el-form-item label="地址" prop="address">
+          <el-input v-model="form.address" placeholder="请输入地址" />
         </el-form-item>
         <el-form-item label="户号" prop="householdNumber">
           <el-input v-model="form.householdNumber" placeholder="请输入户号" />
@@ -198,10 +201,6 @@
         <el-form-item label="备注" prop="notes">
           <el-input v-model="form.notes" type="textarea" placeholder="请输入内容" />
         </el-form-item>
-        <el-form-item label="地址" prop="address">
-          <el-input v-model="form.address" placeholder="请输入地址" />
-        </el-form-item>
-
         <el-form-item label="初始值" prop="initialValue">
           <el-input v-model="form.initialValue" placeholder="请输入初始值" />
         </el-form-item>
