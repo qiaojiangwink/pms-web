@@ -123,14 +123,14 @@
 			      <el-table-column type="selection" width="55" align="center" />
 				  <el-table-column label="id" align="center" prop="id" v-if="false" />
   				  <el-table-column label="电表号" align="center" prop="meterNumber" />
-  				  <el-table-column label="收发器id" align="center" prop="meterType" />
-            <el-table-column label="门牌号" align="center" prop="address" />
-  				  <el-table-column label="户号" align="center" prop="householdNumber" />
-  				  <el-table-column label="购电量" align="center" prop="totalPowerUsage" />
-  				  <el-table-column label="剩余电量" align="center" prop="remainingPower" />
-  				  <el-table-column label="总购电量" align="center" prop="rechargePower" />
-            <el-table-column label="余电总量" align="center" prop="initialValue" />
-			      <el-table-column label="最近抄表时间" align="center" prop="lastReadingTime" width="180">
+  				  <el-table-column label="收发器id" align="center" prop="meterType" width="180px"/>
+            <el-table-column label="门牌号" align="center" prop="address" width="180px"/>
+  				  <el-table-column label="户号" align="center" prop="householdNumber" width="80px"/>
+  				  <el-table-column label="购电量" align="center" prop="totalPowerUsage" width="80px"/>
+  				  <el-table-column label="剩余电量" align="center" prop="remainingPower" width="80px" />
+  				  <el-table-column label="总购电量" align="center" prop="rechargePower" width="80px"/>
+            <el-table-column label="余电总量" align="center" prop="initialValue" width="80px" />
+			      <el-table-column label="最近抄表时间" align="center" prop="lastReadingTime" width="120">
 			        <template slot-scope="scope">
 			          <span>{{ parseTime(scope.row.lastReadingTime, '{y}-{m}-{d}') }}</span>
 			        </template>
@@ -139,51 +139,23 @@
   				  <el-table-column label="类别" align="center" prop="category" />
   				  <el-table-column label="备注" align="center" prop="notes" />
             <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-			        <template slot-scope="scope">
-			          <el-button
-			            size="mini"
-			            type="text"
-			            icon="el-icon-edit"
-			            @click="handleUpdate(scope.row)"
-			            v-hasPermi="['system:meters:edit']"
-			          >修改</el-button>
-			          <el-button
-			            size="mini"
-			            type="text"
-			            icon="el-icon-delete"
-			            @click="handleDelete(scope.row)"
-			            v-hasPermi="['system:meters:remove']"
-			          >删除</el-button>
-                <el-button
-                  size="mini"
-                  type="text"
-                  icon="el-icon-refresh"
-                  @click="handleMeterReading(scope.row)"
-                  v-hasPermi="['system:meters:read']"
-                >抄表</el-button>
-                <el-button
-                  size="mini"
-                  type="text"
-                  icon="el-icon-edit"
-                  @click="handleWriteMeter(scope.row)"
-                  v-hasPermi="['system:meters:write']"
-                >写表</el-button>
-                <el-button
-                  size="mini"
-                  type="text"
-                  icon="el-icon-switch-button"
-                  @click="handleSwitchControl(scope.row)"
-                  v-hasPermi="['system:meters:switch']"
-                >分合闸</el-button>
-                <el-button
-                  size="mini"
-                  type="text"
-                  icon="el-icon-setting"
-                  @click="handlePowerSetting(scope.row)"
-                  v-hasPermi="['system:meters:power']"
-                >功率</el-button>
-			        </template>
-			      </el-table-column>
+              <template slot-scope="scope">
+                <!-- 使用 el-dropdown 组件来显示下拉菜单 -->
+                <el-dropdown trigger="click">
+                  <el-button size="mini" type="text" icon="el-icon-more">
+                    操作
+                  </el-button>
+                  <el-dropdown-menu slot="dropdown">
+                    <el-dropdown-item @click="handleUpdate(scope.row)" v-hasPermi="['system:meters:edit']">修改</el-dropdown-item>
+                    <el-dropdown-item @click="handleDelete(scope.row)" v-hasPermi="['system:meters:remove']">删除</el-dropdown-item>
+                    <el-dropdown-item @click="handleMeterReading(scope.row)" v-hasPermi="['system:meters:read']">抄表</el-dropdown-item>
+                    <el-dropdown-item @click="handleWriteMeter(scope.row)" v-hasPermi="['system:meters:write']">写表</el-dropdown-item>
+                    <el-dropdown-item @click="handleSwitchControl(scope.row)" v-hasPermi="['system:meters:switch']">分合闸</el-dropdown-item>
+                    <el-dropdown-item @click="handlePowerSetting(scope.row)" v-hasPermi="['system:meters:power']">功率</el-dropdown-item>
+                  </el-dropdown-menu>
+                </el-dropdown>
+              </template>
+            </el-table-column>
 			    </JTable>
 
 			    <pagination
