@@ -124,11 +124,12 @@
 				  <el-table-column label="id" align="center" prop="id" v-if="false" />
   				  <el-table-column label="电表号" align="center" prop="meterNumber" />
   				  <el-table-column label="收发器id" align="center" prop="meterType" />
-            <el-table-column label="地址" align="center" prop="address" />
+            <el-table-column label="门牌号" align="center" prop="address" />
   				  <el-table-column label="户号" align="center" prop="householdNumber" />
-  				  <el-table-column label="当前电量" align="center" prop="totalPowerUsage" />
+  				  <el-table-column label="购电量" align="center" prop="totalPowerUsage" />
   				  <el-table-column label="剩余电量" align="center" prop="remainingPower" />
-  				  <el-table-column label="充值电量" align="center" prop="rechargePower" />
+  				  <el-table-column label="总购电量" align="center" prop="rechargePower" />
+            <el-table-column label="余电总量" align="center" prop="initialValue" />
 			      <el-table-column label="最近抄表时间" align="center" prop="lastReadingTime" width="180">
 			        <template slot-scope="scope">
 			          <span>{{ parseTime(scope.row.lastReadingTime, '{y}-{m}-{d}') }}</span>
@@ -137,7 +138,6 @@
   				  <el-table-column label="状态" align="center" prop="status" />
   				  <el-table-column label="类别" align="center" prop="category" />
   				  <el-table-column label="备注" align="center" prop="notes" />
-            <el-table-column label="初始值" align="center" prop="initialValue" />
             <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
 			        <template slot-scope="scope">
 			          <el-button
@@ -205,20 +205,23 @@
         <el-form-item label="收发器id" prop="meterType">
             <el-input v-model="form.meterType" placeholder="请输入收发器id" />
         </el-form-item>
-        <el-form-item label="地址" prop="address">
-          <el-input v-model="form.address" placeholder="请输入地址" />
+        <el-form-item label="门牌号" prop="address">
+          <el-input v-model="form.address" placeholder="请输入门牌号" />
         </el-form-item>
         <el-form-item label="户号" prop="householdNumber">
           <el-input v-model="form.householdNumber" placeholder="请输入户号" />
         </el-form-item>
-        <el-form-item label="当前电量" prop="totalPowerUsage">
-          <el-input v-model="form.totalPowerUsage" placeholder="请输入当前电量" />
+        <el-form-item label="购电量" prop="totalPowerUsage">
+          <el-input v-model="form.totalPowerUsage" placeholder="请输入购电量" />
         </el-form-item>
         <el-form-item label="剩余电量" prop="remainingPower">
           <el-input v-model="form.remainingPower" placeholder="请输入剩余电量" />
         </el-form-item>
-        <el-form-item label="充值电量" prop="rechargePower">
-          <el-input v-model="form.rechargePower" placeholder="请输入充值电量" />
+        <el-form-item label="总购电量" prop="rechargePower">
+          <el-input v-model="form.rechargePower" placeholder="请输入总购电量" />
+        </el-form-item>
+        <el-form-item label="余电总量" prop="initialValue">
+          <el-input v-model="form.initialValue" placeholder="请输入余电总量" />
         </el-form-item>
         <el-form-item label="状态">
           <el-input v-model="form.status" placeholder="请输入状态" />
@@ -229,10 +232,6 @@
         <el-form-item label="备注" prop="notes">
           <el-input v-model="form.notes" type="textarea" placeholder="请输入内容" />
         </el-form-item>
-        <el-form-item label="初始值" prop="initialValue">
-          <el-input v-model="form.initialValue" placeholder="请输入初始值" />
-        </el-form-item>
-
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
