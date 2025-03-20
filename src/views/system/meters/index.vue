@@ -153,7 +153,6 @@
           </el-row>
           <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
         </div>
-
         <JTable v-loading="loading" :data="metersList" @selection-change="handleSelectionChange">
           <el-table-column type="selection" width="55" align="center" />
           <el-table-column label="id" align="center" prop="id" v-if="false" />
@@ -175,30 +174,54 @@
           <el-table-column label="备注" align="center" prop="notes" />
           <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
             <template slot-scope="scope">
-              <!-- 使用 el-dropdown 组件来显示下拉菜单 -->
-              <el-dropdown trigger="click">
-                <el-button size="mini" type="text" icon="el-icon-more">
-                  操作
-                </el-button>
-                <el-dropdown-menu slot="dropdown">
-                  <el-dropdown-item @click="handleUpdate(scope.row)" v-hasPermi="['system:meters:edit']">修改
-                  </el-dropdown-item>
-                  <el-dropdown-item @click="handleDelete(scope.row)" v-hasPermi="['system:meters:remove']">删除
-                  </el-dropdown-item>
-                  <el-dropdown-item @click="handleMeterReading(scope.row)" v-hasPermi="['system:meters:read']">抄表
-                  </el-dropdown-item>
-                  <el-dropdown-item @click="handleWriteMeter(scope.row)" v-hasPermi="['system:meters:write']">写表
-                  </el-dropdown-item>
-                  <el-dropdown-item @click="handleSwitchControl(scope.row)" v-hasPermi="['system:meters:switch']">
-                    分合闸
-                  </el-dropdown-item>
-                  <el-dropdown-item @click="handlePowerSetting(scope.row)" v-hasPermi="['system:meters:power']">功率
-                  </el-dropdown-item>
-                </el-dropdown-menu>
-              </el-dropdown>
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                @click="handleUpdate(scope.row)"
+                v-hasPermi="['system:meters:edit']"
+              >修改</el-button>
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-delete"
+                @click="handleDelete(scope.row)"
+                v-hasPermi="['system:meters:remove']"
+              >删除</el-button>
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-refresh"
+                @click="handleMeterReading(scope.row)"
+                v-hasPermi="['system:meters:read']"
+              >抄表</el-button>
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                @click="handleWriteMeter(scope.row)"
+                v-hasPermi="['system:meters:write']"
+              >写表</el-button>
+
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-switch-button"
+                @click="handleSwitchControl(scope.row)"
+                v-hasPermi="['system:meters:switch']"
+              >分合闸</el-button>
+
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-setting"
+                @click="handlePowerSetting(scope.row)"
+                v-hasPermi="['system:meters:power']"
+              >功率</el-button>
             </template>
           </el-table-column>
         </JTable>
+
 
         <pagination
           v-show="total>0"
@@ -420,6 +443,11 @@ export default {
     this.getList();
   },
   methods: {
+    // 阻止冒泡，避免触发其他事件
+    handleDropdownClick(event, row) {
+      event.stopPropagation();  // 阻止事件冒泡，避免影响其他按钮
+      console.log('操作按钮点击，当前行数据:', row); // 打印行数据
+    },
     /** 处理抄表按钮的点击 */
     handleMeterReading(row) {
       let meterNumber;
@@ -610,54 +638,80 @@ export default {
       }).catch(() => {
       });
     },
-    // 写表对话框
-    handleWriteMeter() {
-      if (!this.selectedMeterNumber || !this.selectedHouseholdNumber) {
+    /** 处理写表按钮点击 */
+    handleWriteMeter(row) {
+      // 确保选中了电表
+      if (!this.selectedMeterNumber) {
         this.$modal.msgError('请先选择电表');
         return;
       }
 
-      // 根据选中的电表和户号初始化对话框数据
       const selectedMeter = this.metersList.find(item => item.meterNumber === this.selectedMeterNumber);
-      this.writeForm.meterNumber = selectedMeter.meterNumber;
-      this.writeForm.householdNumber = selectedMeter.householdNumber;
-      this.writeForm.remainingPower = selectedMeter.remainingPower; // 默认值
-      this.writeForm.meterType = selectedMeter.meterType;  // 获取并设置收发器id
+      if (!selectedMeter) {
+        this.$modal.msgError('电表数据不存在');
+        return;
+      }
+
+      const { meterNumber, householdNumber, remainingPower, meterType } = selectedMeter;
+
+      this.writeForm.meterNumber = meterNumber;
+      this.writeForm.householdNumber = householdNumber;
+      this.writeForm.remainingPower = remainingPower; // 默认值
+      this.writeForm.meterType = meterType;  // 获取并设置收发器id
 
       this.writeDialogVisible = true;
-    },
-    // 分合闸对话框
-    handleSwitchControl() {
-      if (!this.selectedMeterNumber || !this.selectedHouseholdNumber) {
+    }
+    ,
+
+    /** 处理分合闸按钮点击 */
+    handleSwitchControl(row) {
+      // 确保选中了电表
+      if (!this.selectedMeterNumber) {
         this.$modal.msgError('请先选择电表');
         return;
       }
 
-      // 根据选中的电表和户号初始化对话框数据
       const selectedMeter = this.metersList.find(item => item.meterNumber === this.selectedMeterNumber);
-      this.switchForm.meterNumber = selectedMeter.meterNumber;
-      this.switchForm.householdNumber = selectedMeter.householdNumber;
+      if (!selectedMeter) {
+        this.$modal.msgError('电表数据不存在');
+        return;
+      }
+
+      const { meterNumber, householdNumber, meterType } = selectedMeter;
+
+      this.switchForm.meterNumber = meterNumber;
+      this.switchForm.householdNumber = householdNumber;
       this.switchForm.switchCommand = null;
-      this.switchForm.meterType = selectedMeter.meterType;  // 获取并设置收发器id
+      this.switchForm.meterType = meterType;  // 获取并设置收发器id
 
       this.switchDialogVisible = true;
-    },
-    // 功率设置对话框
-    handlePowerSetting() {
-      if (!this.selectedMeterNumber || !this.selectedHouseholdNumber) {
+    }
+    ,
+
+    /** 处理功率设置按钮点击 */
+    handlePowerSetting(row) {
+      // 确保选中了电表
+      if (!this.selectedMeterNumber) {
         this.$modal.msgError('请先选择电表');
         return;
       }
 
-      // 根据选中的电表和户号初始化对话框数据
       const selectedMeter = this.metersList.find(item => item.meterNumber === this.selectedMeterNumber);
-      this.powerForm.meterNumber = selectedMeter.meterNumber;
-      this.powerForm.householdNumber = selectedMeter.householdNumber;
+      if (!selectedMeter) {
+        this.$modal.msgError('电表数据不存在');
+        return;
+      }
+
+      const { meterNumber, householdNumber, meterType } = selectedMeter;
+
+      this.powerForm.meterNumber = meterNumber;
+      this.powerForm.householdNumber = householdNumber;
       this.powerForm.powerSetting = null;
-      this.powerForm.meterType = selectedMeter.meterType;  // 获取并设置收发器id
+      this.powerForm.meterType = meterType;  // 获取并设置收发器id
 
       this.powerDialogVisible = true;
-    },
+    }
+    ,
     // 手动同步方法
     handleManualSync() {
       // 显示加载中的提示
