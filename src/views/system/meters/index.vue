@@ -1,172 +1,203 @@
 <template>
-      <div class="Jcommon-layout">
-        <div class="Jcommon-layout-center">
-            <el-row class="Jcommon-search-box" :gutter="16">
-    			<el-form :model="queryParams" ref="queryForm" v-show="showSearch">
-					<el-col :span="4">
-				      <el-form-item label="电表号" prop="meterNumber">
-				        <el-input
-				          v-model="queryParams.meterNumber"
-				          placeholder="请输入电表号"
-				          clearable
-				          size="small"
-				          @keyup.enter.native="handleQuery"
-				        />
-				      </el-form-item>
-				     </el-col>
-				      <el-col :span="4">
-					      <el-form-item label="收发器id" prop="meterType">
-                  <el-input v-model="form.meterType" placeholder="请输入收发器id" />
-					      </el-form-item>
-				      </el-col>
-					<el-col :span="4">
-				      <el-form-item label="户号" prop="householdNumber">
-				        <el-input
-				          v-model="queryParams.householdNumber"
-				          placeholder="请输入户号"
-				          clearable
-				          size="small"
-				          @keyup.enter.native="handleQuery"
-				        />
-				      </el-form-item>
-				     </el-col>
-            <el-col :span="6">
-					      <el-form-item>
-					        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-					        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
-					      </el-form-item>
-				      </el-col>
-				</el-form>
-			</el-row>
-			<div class="Jcommon-layout-main Jflex-main">
-				<div class="Jcommon-head">
-				    <el-row :gutter="10" class="mb8">
-				      <el-col :span="1.5">
-				        <el-button
-				          type="primary"
-				          plain
-				          icon="el-icon-plus"
-				          size="mini"
-				          @click="handleAdd"
-				          v-hasPermi="['system:meters:add']"
-				        >新增</el-button>
-				      </el-col>
-				      <el-col :span="1.5">
-				        <el-button
-				          type="success"
-				          plain
-				          icon="el-icon-edit"
-				          size="mini"
-				          :disabled="single"
-				          @click="handleUpdate"
-				          v-hasPermi="['system:meters:edit']"
-				        >修改</el-button>
-				      </el-col>
-				      <el-col :span="1.5">
-				        <el-button
-				          type="danger"
-				          plain
-				          icon="el-icon-delete"
-				          size="mini"
-				          :disabled="multiple"
-				          @click="handleDelete"
-				          v-hasPermi="['system:meters:remove']"
-				        >删除</el-button>
-				      </el-col>
-
-              <el-col :span="1.5">
-                <el-button
-                  type="info"
-                  plain
-                  icon="el-icon-edit"
-                  size="mini"
-                  :disabled="single"
-                @click="handleMeterReading()"
-                v-hasPermi="['system:meters:read']"
-                >抄表</el-button>
-              </el-col>
+  <div class="Jcommon-layout">
+    <div class="Jcommon-layout-center">
+      <el-row class="Jcommon-search-box" :gutter="16">
+        <el-form :model="queryParams" ref="queryForm" v-show="showSearch">
+          <el-col :span="4">
+            <el-form-item label="电表号" prop="meterNumber">
+              <el-input
+                v-model="queryParams.meterNumber"
+                placeholder="请输入电表号"
+                clearable
+                size="small"
+                @keyup.enter.native="handleQuery"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="4">
+            <el-form-item label="户号" prop="householdNumber">
+              <el-input
+                v-model="queryParams.householdNumber"
+                placeholder="请输入户号"
+                clearable
+                size="small"
+                @keyup.enter.native="handleQuery"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="4">
+            <el-form-item label="门牌号" prop="address">
+              <el-input
+                v-model="queryParams.address"
+                placeholder="请输入门牌号"
+                clearable
+                size="small"
+                @keyup.enter.native="handleQuery"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="最近抄表时间" prop="lastReadingTime">
+              <el-date-picker
+                v-model="queryParams.lastReadingTime"
+                type="daterange"
+                size="small"
+                placeholder="选择时间范围"
+                @change="handleQuery"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item>
+              <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+              <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+            </el-form-item>
+          </el-col>
+        </el-form>
+      </el-row>
+      <div class="Jcommon-layout-main Jflex-main">
+        <div class="Jcommon-head">
+          <el-row :gutter="10" class="mb8">
+            <el-col :span="1.5">
+              <el-button
+                type="primary"
+                plain
+                icon="el-icon-plus"
+                size="mini"
+                @click="handleAdd"
+                v-hasPermi="['system:meters:add']"
+              >新增
+              </el-button>
+            </el-col>
+            <el-col :span="1.5">
               <el-button
                 type="success"
                 plain
                 icon="el-icon-edit"
                 size="mini"
                 :disabled="single"
-                @click="handleWriteMeter"
-                v-hasPermi="['system:meters:write']"
-              >写表</el-button>
-
+                @click="handleUpdate"
+                v-hasPermi="['system:meters:edit']"
+              >修改
+              </el-button>
+            </el-col>
+            <el-col :span="1.5">
               <el-button
                 type="danger"
                 plain
-                icon="el-icon-switch-button"
+                icon="el-icon-delete"
                 size="mini"
-                :disabled="single"
-                @click="handleSwitchControl"
-                v-hasPermi="['system:meters:switch']"
-              >分合闸</el-button>
+                :disabled="multiple"
+                @click="handleDelete"
+                v-hasPermi="['system:meters:remove']"
+              >删除
+              </el-button>
+            </el-col>
 
+            <el-col :span="1.5">
               <el-button
-                type="warning"
+                type="info"
                 plain
-                icon="el-icon-setting"
+                icon="el-icon-edit"
                 size="mini"
                 :disabled="single"
-                @click="handlePowerSetting"
-                v-hasPermi="['system:meters:power']"
-              >功率设置</el-button>
+                @click="handleMeterReading()"
+                v-hasPermi="['system:meters:read']"
+              >抄表
+              </el-button>
+            </el-col>
+            <el-button
+              type="success"
+              plain
+              icon="el-icon-edit"
+              size="mini"
+              :disabled="single"
+              @click="handleWriteMeter"
+              v-hasPermi="['system:meters:write']"
+            >写表
+            </el-button>
 
-            </el-row>
-				     <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
-				 </div>
+            <el-button
+              type="danger"
+              plain
+              icon="el-icon-switch-button"
+              size="mini"
+              :disabled="single"
+              @click="handleSwitchControl"
+              v-hasPermi="['system:meters:switch']"
+            >分合闸
+            </el-button>
 
-			    <JTable v-loading="loading" :data="metersList" @selection-change="handleSelectionChange">
-			      <el-table-column type="selection" width="55" align="center" />
-				  <el-table-column label="id" align="center" prop="id" v-if="false" />
-  				  <el-table-column label="电表号" align="center" prop="meterNumber" />
-  				  <el-table-column label="收发器id" align="center" prop="meterType" width="180px"/>
-            <el-table-column label="门牌号" align="center" prop="address" width="180px"/>
-  				  <el-table-column label="户号" align="center" prop="householdNumber" width="80px"/>
-  				  <el-table-column label="购电量" align="center" prop="totalPowerUsage" width="80px"/>
-  				  <el-table-column label="剩余电量" align="center" prop="remainingPower" width="80px" />
-  				  <el-table-column label="总购电量" align="center" prop="rechargePower" width="80px"/>
-            <el-table-column label="余电总量" align="center" prop="initialValue" width="80px" />
-			      <el-table-column label="最近抄表时间" align="center" prop="lastReadingTime" width="120">
-			        <template slot-scope="scope">
-			          <span>{{ parseTime(scope.row.lastReadingTime, '{y}-{m}-{d}') }}</span>
-			        </template>
-			      </el-table-column>
-  				  <el-table-column label="状态" align="center" prop="status" />
-  				  <el-table-column label="类别" align="center" prop="category" />
-  				  <el-table-column label="备注" align="center" prop="notes" />
-            <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-              <template slot-scope="scope">
-                <!-- 使用 el-dropdown 组件来显示下拉菜单 -->
-                <el-dropdown trigger="click">
-                  <el-button size="mini" type="text" icon="el-icon-more">
-                    操作
-                  </el-button>
-                  <el-dropdown-menu slot="dropdown">
-                    <el-dropdown-item @click="handleUpdate(scope.row)" v-hasPermi="['system:meters:edit']">修改</el-dropdown-item>
-                    <el-dropdown-item @click="handleDelete(scope.row)" v-hasPermi="['system:meters:remove']">删除</el-dropdown-item>
-                    <el-dropdown-item @click="handleMeterReading(scope.row)" v-hasPermi="['system:meters:read']">抄表</el-dropdown-item>
-                    <el-dropdown-item @click="handleWriteMeter(scope.row)" v-hasPermi="['system:meters:write']">写表</el-dropdown-item>
-                    <el-dropdown-item @click="handleSwitchControl(scope.row)" v-hasPermi="['system:meters:switch']">分合闸</el-dropdown-item>
-                    <el-dropdown-item @click="handlePowerSetting(scope.row)" v-hasPermi="['system:meters:power']">功率</el-dropdown-item>
-                  </el-dropdown-menu>
-                </el-dropdown>
-              </template>
-            </el-table-column>
-			    </JTable>
+            <el-button
+              type="warning"
+              plain
+              icon="el-icon-setting"
+              size="mini"
+              :disabled="single"
+              @click="handlePowerSetting"
+              v-hasPermi="['system:meters:power']"
+            >功率设置
+            </el-button>
 
-			    <pagination
-			      v-show="total>0"
-			      :total="total"
-			      :page.sync="queryParams.currentPage"
-			      :limit.sync="queryParams.pageSize"
-			      @pagination="getList"
-			    />
-			  </div>
-		  </div>
+          </el-row>
+          <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
+        </div>
+
+        <JTable v-loading="loading" :data="metersList" @selection-change="handleSelectionChange">
+          <el-table-column type="selection" width="55" align="center" />
+          <el-table-column label="id" align="center" prop="id" v-if="false" />
+          <el-table-column label="电表号" align="center" prop="meterNumber" />
+          <el-table-column label="收发器id" align="center" prop="meterType" width="180px" />
+          <el-table-column label="门牌号" align="center" prop="address" width="180px" />
+          <el-table-column label="户号" align="center" prop="householdNumber" width="80px" />
+          <el-table-column label="购电量" align="center" prop="totalPowerUsage" width="80px" />
+          <el-table-column label="剩余电量" align="center" prop="remainingPower" width="80px" />
+          <el-table-column label="总购电量" align="center" prop="rechargePower" width="80px" />
+          <el-table-column label="余电总量" align="center" prop="initialValue" width="80px" />
+          <el-table-column label="最近抄表时间" align="center" prop="lastReadingTime" width="120">
+            <template slot-scope="scope">
+              <span>{{ parseTime(scope.row.lastReadingTime, '{y}-{m}-{d}') }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="状态" align="center" prop="status" />
+          <el-table-column label="类别" align="center" prop="category" />
+          <el-table-column label="备注" align="center" prop="notes" />
+          <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+            <template slot-scope="scope">
+              <!-- 使用 el-dropdown 组件来显示下拉菜单 -->
+              <el-dropdown trigger="click">
+                <el-button size="mini" type="text" icon="el-icon-more">
+                  操作
+                </el-button>
+                <el-dropdown-menu slot="dropdown">
+                  <el-dropdown-item @click="handleUpdate(scope.row)" v-hasPermi="['system:meters:edit']">修改
+                  </el-dropdown-item>
+                  <el-dropdown-item @click="handleDelete(scope.row)" v-hasPermi="['system:meters:remove']">删除
+                  </el-dropdown-item>
+                  <el-dropdown-item @click="handleMeterReading(scope.row)" v-hasPermi="['system:meters:read']">抄表
+                  </el-dropdown-item>
+                  <el-dropdown-item @click="handleWriteMeter(scope.row)" v-hasPermi="['system:meters:write']">写表
+                  </el-dropdown-item>
+                  <el-dropdown-item @click="handleSwitchControl(scope.row)" v-hasPermi="['system:meters:switch']">
+                    分合闸
+                  </el-dropdown-item>
+                  <el-dropdown-item @click="handlePowerSetting(scope.row)" v-hasPermi="['system:meters:power']">功率
+                  </el-dropdown-item>
+                </el-dropdown-menu>
+              </el-dropdown>
+            </template>
+          </el-table-column>
+        </JTable>
+
+        <pagination
+          v-show="total>0"
+          :total="total"
+          :page.sync="queryParams.currentPage"
+          :limit.sync="queryParams.pageSize"
+          @pagination="getList"
+        />
+      </div>
+    </div>
 
     <!-- 添加或修改电表管理对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body :close-on-click-modal="false">
@@ -175,7 +206,7 @@
           <el-input v-model="form.meterNumber" placeholder="请输入电表号" />
         </el-form-item>
         <el-form-item label="收发器id" prop="meterType">
-            <el-input v-model="form.meterType" placeholder="请输入收发器id" />
+          <el-input v-model="form.meterType" placeholder="请输入收发器id" />
         </el-form-item>
         <el-form-item label="门牌号" prop="address">
           <el-input v-model="form.address" placeholder="请输入门牌号" />
@@ -212,7 +243,8 @@
     </el-dialog>
 
     <!-- 写表对话框 -->
-    <el-dialog title="写剩余电量" :visible.sync="writeDialogVisible" width="400px" append-to-body :close-on-click-modal="false">
+    <el-dialog title="写剩余电量" :visible.sync="writeDialogVisible" width="400px" append-to-body
+               :close-on-click-modal="false">
       <el-form ref="writeForm" :model="writeForm" label-width="100px">
         <el-form-item label="电表号">
           <el-input v-model="writeForm.meterNumber" disabled />
@@ -231,7 +263,8 @@
     </el-dialog>
 
     <!-- 分合闸对话框 -->
-    <el-dialog title="电表分合闸控制" :visible.sync="switchDialogVisible" width="400px" append-to-body :close-on-click-modal="false">
+    <el-dialog title="电表分合闸控制" :visible.sync="switchDialogVisible" width="400px" append-to-body
+               :close-on-click-modal="false">
       <el-form ref="switchForm" :model="switchForm" label-width="100px">
         <el-form-item label="电表号">
           <el-input v-model="switchForm.meterNumber" disabled />
@@ -253,7 +286,8 @@
     </el-dialog>
 
     <!-- 功率设置对话框 -->
-    <el-dialog title="电表功率设置" :visible.sync="powerDialogVisible" width="400px" append-to-body :close-on-click-modal="false">
+    <el-dialog title="电表功率设置" :visible.sync="powerDialogVisible" width="400px" append-to-body
+               :close-on-click-modal="false">
       <el-form ref="powerForm" :model="powerForm" label-width="100px">
         <el-form-item label="电表号">
           <el-input v-model="powerForm.meterNumber" disabled />
@@ -277,10 +311,21 @@
 </template>
 
 <script>
-import { listMeters, getMeters, delMeters, addMeters, updateMeters, exportMeters, readMeter, writeMeter, switchControl, setPower } from "@/api/system/meters";
+import {
+  listMeters,
+  getMeters,
+  delMeters,
+  addMeters,
+  updateMeters,
+  exportMeters,
+  readMeter,
+  writeMeter,
+  switchControl,
+  setPower,
+} from '@/api/system/meters';
 
 export default {
-  name: "Meters",
+  name: 'Meters',
   data() {
     return {
       selectedMeterNumber: null,  // 保存选中的电表号
@@ -301,7 +346,7 @@ export default {
       // 电表管理表格数据
       metersList: [],
       // 弹出层标题
-      title: "",
+      title: '',
       // 是否显示弹出层
       open: false,
       // 查询参数
@@ -319,7 +364,7 @@ export default {
         lastReadingTime: null,
         status: null,
         category: null,
-        notes: null
+        notes: null,
       },
       // 表单参数
       form: {
@@ -331,33 +376,32 @@ export default {
         remainingPower: null,
         rechargePower: null,
         lastReadingTime: null,
-        status: "0",
+        status: '0',
         category: null,
         notes: null,
         address: null,        // 新增表单字段
-        initialValue: null    // 新增表单字段
+        initialValue: null,    // 新增表单字段
       },
       // 表单校验
-      rules: {
-      },
+      rules: {},
       writeDialogVisible: false,
       writeForm: {
         meterNumber: null,
         householdNumber: null,
-        remainingPower: null
+        remainingPower: null,
       },
       switchDialogVisible: false,
       switchForm: {
         meterNumber: null,
         householdNumber: null,
-        switchCommand: null
+        switchCommand: null,
       },
       powerDialogVisible: false,
       powerForm: {
         meterNumber: null,
         householdNumber: null,
-        powerSetting: null
-      }
+        powerSetting: null,
+      },
     };
   },
   created() {
@@ -394,22 +438,22 @@ export default {
       }
 
       this.$modal.confirm('确定执行抄表操作吗？').then(() => {
-        console.log("传递的电表号: ", meterNumber, "户号: ", householdNumber, "收发器id: ", meterType);  // 打印电表号和户号
+        console.log('传递的电表号: ', meterNumber, '户号: ', householdNumber, '收发器id: ', meterType);  // 打印电表号和户号
 
         // 显示加载中提示
         const loadingInstance = this.$loading({
           lock: true,
           text: '抄表中，请稍候...',
           spinner: 'el-icon-loading',
-          background: 'rgba(0, 0, 0, 0.7)'
+          background: 'rgba(0, 0, 0, 0.7)',
         });
 
         // 调用后端接口发起抄表请求，传递meterType
         readMeter(meterNumber, householdNumber, meterType).then(response => {
           loadingInstance.close();
-          console.log("抄表响应:", response);
+          console.log('抄表响应:', response);
 
-          if (response === "抄表成功" || (response.data && response.data === "抄表成功")) {
+          if (response === '抄表成功' || (response.data && response.data === '抄表成功')) {
             this.$modal.msgSuccess('抄表成功');
             this.getList();  // 刷新列表，后端会自动更新剩余电量
           } else {
@@ -453,20 +497,44 @@ export default {
         remainingPower: null,
         rechargePower: null,
         lastReadingTime: null,
-        status: "0",
+        status: '0',
         category: null,
-        notes: null
+        notes: null,
       };
-      this.resetForm("form");
+      this.resetForm('form');
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.currentPage = 1;
-      this.getList();
+      // 确保日期范围是有效的Date对象
+      if (this.queryParams.lastReadingTime && this.queryParams.lastReadingTime.length === 2) {
+        this.queryParams.lastReadingTime = [
+          new Date(this.queryParams.lastReadingTime[0]), // 确保转换为Date对象
+          new Date(this.queryParams.lastReadingTime[1])
+        ];
+      }
+      this.getList();  // 调用后端获取数据
     },
+
+    // 格式化日期为符合DATETIME格式的字符串
+    formatDate(date) {
+      // 检查传入的date是否是有效的Date对象
+      if (Object.prototype.toString.call(date) !== "[object Date]" || isNaN(date)) {
+        // 如果传入的是字符串或无效日期，则尝试将它转换为Date对象
+        date = new Date(date);
+      }
+
+      // 确保转换后的date是有效的Date对象
+      if (Object.prototype.toString.call(date) === "[object Date]" && !isNaN(date)) {
+        return date.toISOString().slice(0, 19).replace('T', ' ');  // 格式化为 'yyyy-MM-dd HH:mm:ss'
+      } else {
+        console.error("Invalid date:", date);
+        return null;  // 如果无法转换为有效日期，返回null
+      }
+    },
+
     /** 重置按钮操作 */
     resetQuery() {
-      this.resetForm("queryForm");
+      this.resetForm('queryForm');
       this.handleQuery();
     },
     // 在handleSelectionChange方法中保存选中的电表号
@@ -480,38 +548,38 @@ export default {
         const selectedMeter = selection[0]; // 只选择单个电表
         this.selectedMeterNumber = selectedMeter.meterNumber;  // 保存电表号
         this.selectedHouseholdNumber = selectedMeter.householdNumber;  // 保存户号
-        console.log("选中的电表号: ", this.selectedMeterNumber, "选中的户号: ", this.selectedHouseholdNumber);  // 打印选择的电表号和户号
+        console.log('选中的电表号: ', this.selectedMeterNumber, '选中的户号: ', this.selectedHouseholdNumber);  // 打印选择的电表号和户号
       }
     },
     /** 新增按钮操作 */
     handleAdd() {
       this.reset();
       this.open = true;
-      this.title = "添加电表管理";
+      this.title = '添加电表管理';
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset();
-      const id = row.id || this.ids
+      const id = row.id || this.ids;
       getMeters(id).then(response => {
         this.form = response.data;
         this.open = true;
-        this.title = "修改电表管理";
+        this.title = '修改电表管理';
       });
     },
     /** 提交按钮 */
     submitForm() {
-      this.$refs["form"].validate(valid => {
+      this.$refs['form'].validate(valid => {
         if (valid) {
           if (this.form.id != null) {
             updateMeters(this.form).then(response => {
-              this.$modal.msgSuccess("修改成功");
+              this.$modal.msgSuccess('修改成功');
               this.open = false;
               this.getList();
             });
           } else {
             addMeters(this.form).then(response => {
-              this.$modal.msgSuccess("新增成功");
+              this.$modal.msgSuccess('新增成功');
               this.open = false;
               this.getList();
             });
@@ -526,8 +594,9 @@ export default {
         return delMeters(ids);
       }).then(() => {
         this.getList();
-        this.$modal.msgSuccess("删除成功");
-      }).catch(() => {});
+        this.$modal.msgSuccess('删除成功');
+      }).catch(() => {
+      });
     },
     // 写表对话框
     handleWriteMeter() {
@@ -589,17 +658,17 @@ export default {
         lock: true,
         text: '写表中，请稍候...',
         spinner: 'el-icon-loading',
-        background: 'rgba(0, 0, 0, 0.7)'
+        background: 'rgba(0, 0, 0, 0.7)',
       });
 
       // 确保将 meterType 传递给后端
       const { meterNumber, householdNumber, remainingPower, meterType } = this.writeForm;
       writeMeter(meterNumber, householdNumber, remainingPower, meterType).then(response => {
         loadingInstance.close();
-        console.log("写表响应:", response);
+        console.log('写表响应:', response);
 
-        if (response === "写表成功" || (response.data && response.data === "写表成功")) {
-          this.$modal.msgSuccess("写表成功");
+        if (response === '写表成功' || (response.data && response.data === '写表成功')) {
+          this.$modal.msgSuccess('写表成功');
           this.writeDialogVisible = false;
           this.getList();
         } else {
@@ -627,17 +696,17 @@ export default {
         lock: true,
         text: '处理中，请稍候...',
         spinner: 'el-icon-loading',
-        background: 'rgba(0, 0, 0, 0.7)'
+        background: 'rgba(0, 0, 0, 0.7)',
       });
 
       // 确保将 meterType 传递给后端
       const { meterNumber, householdNumber, switchCommand, meterType } = this.switchForm;
       switchControl(meterNumber, householdNumber, switchCommand, meterType).then(response => {
         loadingInstance.close();
-        console.log("分合闸响应:", response);
+        console.log('分合闸响应:', response);
 
-        if (response === "操作成功" || (response.data && response.data === "操作成功")) {
-          this.$modal.msgSuccess("操作成功");
+        if (response === '操作成功' || (response.data && response.data === '操作成功')) {
+          this.$modal.msgSuccess('操作成功');
           this.switchDialogVisible = false;
           this.getList();
         } else {
@@ -666,17 +735,17 @@ export default {
         lock: true,
         text: '设置中，请稍候...',
         spinner: 'el-icon-loading',
-        background: 'rgba(0, 0, 0, 0.7)'
+        background: 'rgba(0, 0, 0, 0.7)',
       });
 
       // 确保将 meterType 传递给后端
       const { meterNumber, householdNumber, powerSetting, meterType } = this.powerForm;
       setPower(meterNumber, householdNumber, powerSetting, meterType).then(response => {
         loadingInstance.close();
-        console.log("功率设置响应:", response);
+        console.log('功率设置响应:', response);
 
-        if (response === "设置成功" || (response.data && response.data === "设置成功")) {
-          this.$modal.msgSuccess("功率设置成功");
+        if (response === '设置成功' || (response.data && response.data === '设置成功')) {
+          this.$modal.msgSuccess('功率设置成功');
           this.powerDialogVisible = false;
           this.getList();
         } else {
@@ -709,15 +778,15 @@ export default {
       this.writeForm = {
         meterNumber: null,
         householdNumber: null,
-        remainingPower: null
+        remainingPower: null,
       };
-      this.resetForm("writeForm");
+      this.resetForm('writeForm');
     },
     resetSwitchForm() {
       this.switchForm = {
         meterNumber: null,
         householdNumber: null,
-        switchCommand: null
+        switchCommand: null,
       };
       // 不需要调用this.resetForm，因为该组件不一定存在
     },
@@ -725,10 +794,10 @@ export default {
       this.powerForm = {
         meterNumber: null,
         householdNumber: null,
-        powerSetting: null
+        powerSetting: null,
       };
       // 不需要调用this.resetForm，因为该组件不一定存在
-    }
-  }
+    },
+  },
 };
 </script>
