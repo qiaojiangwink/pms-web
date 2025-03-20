@@ -139,6 +139,17 @@
             >功率设置
             </el-button>
 
+            <el-button
+              type="warning"
+              plain
+              icon="el-icon-refresh"
+              size="mini"
+              @click="handleManualSync"
+            >
+              手动同步
+            </el-button>
+
+
           </el-row>
           <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
         </div>
@@ -322,6 +333,7 @@ import {
   writeMeter,
   switchControl,
   setPower,
+  syncData
 } from '@/api/system/meters';
 
 export default {
@@ -646,6 +658,35 @@ export default {
 
       this.powerDialogVisible = true;
     },
+    // 手动同步方法
+    handleManualSync() {
+      // 显示加载中的提示
+      const loadingInstance = this.$loading({
+        lock: true,
+        text: '同步中，请稍候...',
+        spinner: 'el-icon-loading',
+        background: 'rgba(0, 0, 0, 0.7)',
+      });
+
+      // 调用手动同步接口
+      syncData()
+        .then((response) => {
+          loadingInstance.close(); // 关闭加载提示
+
+          if (response.code === 200) {
+            this.$modal.msgSuccess('手动同步成功');
+            this.getList();  // 刷新数据列表
+          } else {
+            this.$modal.msgError('同步失败: ' + response.msg);
+          }
+        })
+        .catch((error) => {
+          loadingInstance.close(); // 关闭加载提示
+          this.$modal.msgError('手动同步请求失败');
+          console.error(error);
+        });
+    },
+
     submitWriteForm() {
       // 1. 必填校验
       if (!this.writeForm.remainingPower) {

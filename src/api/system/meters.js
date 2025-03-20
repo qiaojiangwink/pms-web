@@ -87,3 +87,10 @@ export function setPower(meterNumber, householdNumber, powerSetting, meterType) 
     data: { meterNumber, householdNumber, powerSetting, meterType }
   })
 }
+// 手动同步数据
+export function syncData() {
+  return request({
+    url: '/system/datasync/sync',  // 后端接口地址
+    method: 'post',  // 使用POST方法
+  });
+}
