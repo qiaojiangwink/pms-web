@@ -173,29 +173,29 @@
           <el-table-column label="状态" align="center" prop="status" />
           <el-table-column label="类别" align="center" prop="category" />
           <el-table-column label="备注" align="center" prop="notes" />
-          <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+          <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="150">
             <template slot-scope="scope">
-              <!-- 使用 el-dropdown 组件来显示下拉菜单 -->
-              <el-dropdown trigger="click">
-                <el-button size="mini" type="text" icon="el-icon-more">
-                  操作
-                </el-button>
-                <el-dropdown-menu slot="dropdown">
-                  <el-dropdown-item @click="handleUpdate(scope.row)" v-hasPermi="['system:meters:edit']">修改
-                  </el-dropdown-item>
-                  <el-dropdown-item @click="handleDelete(scope.row)" v-hasPermi="['system:meters:remove']">删除
-                  </el-dropdown-item>
-                  <el-dropdown-item @click="handleMeterReading(scope.row)" v-hasPermi="['system:meters:read']">抄表
-                  </el-dropdown-item>
-                  <el-dropdown-item @click="handleWriteMeter(scope.row)" v-hasPermi="['system:meters:write']">写表
-                  </el-dropdown-item>
-                  <el-dropdown-item @click="handleSwitchControl(scope.row)" v-hasPermi="['system:meters:switch']">
-                    分合闸
-                  </el-dropdown-item>
-                  <el-dropdown-item @click="handlePowerSetting(scope.row)" v-hasPermi="['system:meters:power']">功率
-                  </el-dropdown-item>
-                </el-dropdown-menu>
-              </el-dropdown>
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                @click="handleUpdate(scope.row)"
+                v-hasPermi="['system:meters:edit']"
+              >修改</el-button>
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-delete"
+                @click="handleDelete(scope.row)"
+                v-hasPermi="['system:meters:remove']"
+              >删除</el-button>
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-refresh"
+                @click="handleMeterReading(scope.row)"
+                v-hasPermi="['system:meters:read']"
+              >抄表</el-button>
             </template>
           </el-table-column>
         </JTable>
