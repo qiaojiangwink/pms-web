@@ -417,6 +417,13 @@ export default {
     };
   },
   created() {
+    // 获取当前时间
+    const now = new Date();
+    // 计算半年前的时间
+    const sixMonthsAgo = new Date();
+    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+    // 设置默认的查询时间范围为最近半年
+    this.queryParams.lastReadingTime = [sixMonthsAgo, now];
     this.getList();
   },
   methods: {
@@ -547,6 +554,11 @@ export default {
     /** 重置按钮操作 */
     resetQuery() {
       this.resetForm('queryForm');
+      // 重置查询条件时，默认最近半年
+      const now = new Date();
+      const sixMonthsAgo = new Date();
+      sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+      this.queryParams.lastReadingTime = [sixMonthsAgo, now];
       this.handleQuery();
     },
     // 在handleSelectionChange方法中保存选中的电表号
