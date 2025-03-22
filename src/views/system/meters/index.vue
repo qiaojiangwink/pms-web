@@ -3,7 +3,22 @@
     <div class="Jcommon-layout-center">
       <el-row class="Jcommon-search-box" :gutter="16">
         <el-form :model="queryParams" ref="queryForm" v-show="showSearch">
+          <!-- 使用 Cascader 级联选择器 -->
           <el-col :span="4">
+            <el-form-item label="楼栋和层数" prop="meterType">
+              <el-cascader
+                v-model="queryParams.meterType"
+              :options="buildingOptions"
+              placeholder="请选择楼栋和层数"
+              clearable
+              size="small"
+              @change="handleQuery"
+              :value-format="'array'"
+              />
+
+            </el-form-item>
+          </el-col>
+          <el-col :span="3">
             <el-form-item label="电表号" prop="meterNumber">
               <el-input
                 v-model="queryParams.meterNumber"
@@ -14,7 +29,7 @@
               />
             </el-form-item>
           </el-col>
-          <el-col :span="4">
+          <el-col :span="3">
             <el-form-item label="户号" prop="householdNumber">
               <el-input
                 v-model="queryParams.householdNumber"
@@ -47,7 +62,7 @@
               />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="4">
             <el-form-item>
               <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
               <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -363,12 +378,12 @@ export default {
       open: false,
       // 查询参数
       queryParams: {
+        meterType: [], // 初始化为一个空数组, // 用于绑定楼栋和层数
         currentPage: 1,
         pageSize: 10,
         address: null,        // 新增查询字段
         initialValue: null,  // 新增查询字段
         meterNumber: null,
-        meterType: null,
         householdNumber: null,
         totalPowerUsage: null,
         remainingPower: null,
@@ -414,6 +429,104 @@ export default {
         householdNumber: null,
         powerSetting: null,
       },
+      // 定义楼栋和层数的级联选项
+      // 定义楼栋和层数的级联选项
+      buildingOptions: [
+        {
+          value: '1号楼',
+          label: '1号楼',
+          children: [
+            { value: '12层', label: '12层' },
+            { value: '3层', label: '3层' },
+            { value: '公用', label: '公用' },
+          ],
+        },
+        {
+          value: '2号楼',
+          label: '2号楼',
+          children: [
+            { value: '1层', label: '1层' },
+            { value: '2层', label: '2层' },
+            { value: '3层', label: '3层' },
+            { value: '4层', label: '4层' },
+            { value: '5层', label: '5层' },
+            { value: '公用', label: '公用' },
+          ],
+        },
+        {
+          value: '3号楼',
+          label: '3号楼',
+          children: [
+            { value: '1层', label: '1层' },
+            { value: '2层', label: '2层' },
+            { value: '3层', label: '3层' },
+            { value: '4层', label: '4层' },
+            { value: '5层', label: '5层' },
+            { value: '公用', label: '公用' },
+          ],
+        },
+        {
+          value: '4号楼',
+          label: '4号楼',
+          children: [
+            { value: '1.2层', label: '1.2层' },
+            { value: '3层', label: '3层' },
+            { value: '4层', label: '4层' },
+            { value: '5层', label: '5层' },
+            { value: '公用', label: '公用' },
+          ],
+        },
+        {
+          value: '5号楼',
+          label: '5号楼',
+          children: [
+            { value: '1层', label: '1层' },
+            { value: '2层', label: '2层' },
+            { value: '3层', label: '3层' },
+            { value: '4层', label: '4层' },
+            { value: '5层', label: '5层' },
+            { value: '6层', label: '6层' },
+            { value: '7层', label: '7层' },
+            { value: '8层', label: '8层' },
+            { value: '9层', label: '9层' },
+            { value: '10层', label: '10层' },
+            { value: '11层', label: '11层' },
+            { value: '12层', label: '12层' },
+            { value: '总表', label: '总表' },
+          ],
+        },
+        {
+          value: '6号楼',
+          label: '6号楼',
+          children: [{ value: '总表', label: '总表' }],
+        },
+        {
+          value: '7号楼',
+          label: '7号楼',
+          children: [
+            { value: '3-8层', label: '3-8层' },
+            { value: '9-12层', label: '9-12层' },
+          ],
+        },
+        {
+          value: '8号楼',
+          label: '8号楼',
+          children: [
+            { value: '2层', label: '2层' },
+            { value: '3层', label: '3层' },
+            { value: '4层', label: '4层' },
+            { value: '总表', label: '总表' },
+          ],
+        },
+        // 没有层数的楼栋
+        { value: '留中南楼', label: '留中南楼' },
+        { value: '留北楼', label: '留北楼' },
+        { value: '博士北', label: '博士北' },
+        { value: '博士南', label: '博士南' },
+        { value: '研究生', label: '研究生' },
+        { value: '城内北楼', label: '城内北楼' },
+        { value: '城内南楼', label: '城内南楼' },
+      ],
     };
   },
   created() {
@@ -522,17 +635,27 @@ export default {
       };
       this.resetForm('form');
     },
-    /** 搜索按钮操作 */
     handleQuery() {
-      // 确保日期范围是有效的Date对象
+      let meterType = this.queryParams.meterType;
+
+      // 如果 meterType 是数组，且包含楼栋和层数
+      if (Array.isArray(meterType) && meterType.length > 0) {
+        // 拼接楼栋和层数，传递给后端 "8号楼3层"
+        this.queryParams.meterType = meterType.join("");  // 例如 "8号楼3层"
+      }
+
+      // 确保日期范围有效
       if (this.queryParams.lastReadingTime && this.queryParams.lastReadingTime.length === 2) {
         this.queryParams.lastReadingTime = [
-          new Date(this.queryParams.lastReadingTime[0]), // 确保转换为Date对象
+          new Date(this.queryParams.lastReadingTime[0]),
           new Date(this.queryParams.lastReadingTime[1])
         ];
       }
-      this.getList();  // 调用后端获取数据
-    },
+
+      // 执行获取数据的请求
+      this.getList();
+    }
+    ,
 
     // 格式化日期为符合DATETIME格式的字符串
     formatDate(date) {
@@ -559,6 +682,7 @@ export default {
       const sixMonthsAgo = new Date();
       sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
       this.queryParams.lastReadingTime = [sixMonthsAgo, now];
+      this.queryParams.meterType = []; // 仅重置其他字段
       this.handleQuery();
     },
     // 在handleSelectionChange方法中保存选中的电表号
