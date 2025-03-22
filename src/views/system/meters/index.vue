@@ -181,7 +181,7 @@
           <el-table-column label="剩余电量" align="center" prop="remainingPower" width="80px" />
           <el-table-column label="总购电量" align="center" prop="rechargePower" width="80px" />
           <el-table-column label="余电总量" align="center" prop="initialValue" width="80px" />
-          <el-table-column label="最近抄表时间" align="center" prop="lastReadingTime" width="120">
+          <el-table-column label="最近抄表时间" align="center" prop="lastReadingTime" width="135">
             <template slot-scope="scope">
               <span>{{ new Date(scope.row.lastReadingTime).toLocaleString() }}</span>
             </template>
