@@ -8,14 +8,13 @@
             <el-form-item label="楼栋和层数" prop="meterType">
               <el-cascader
                 v-model="queryParams.meterType"
-              :options="buildingOptions"
-              placeholder="请选择楼栋和层数"
-              clearable
-              size="small"
-              @change="handleQuery"
-              :value-format="'array'"
+                :options="buildingOptions"
+                placeholder="请选择楼栋和层数"
+                clearable
+                size="small"
+                @change="handleMeterTypeChange"
+                :value-format="'array'"
               />
-
             </el-form-item>
           </el-col>
           <el-col :span="3">
@@ -635,13 +634,25 @@ export default {
       };
       this.resetForm('form');
     },
+    handleMeterTypeChange() {
+      // 获取选中的值并格式化为字符串（不加空格）
+      const meterType = this.queryParams.meterType;
+
+      // 如果选中多个值，将其格式化为字符串
+      if (Array.isArray(meterType) && meterType.length > 0) {
+        this.queryParams.meterTypeString = meterType.join(""); // 例如 "8号楼2层"
+      } else {
+        this.queryParams.meterTypeString = ''; // 为空时清空显示值
+      }
+    },
+
+    // 查询电表管理列表
     handleQuery() {
       let meterType = this.queryParams.meterType;
 
-      // 如果 meterType 是数组，且包含楼栋和层数
+      // 如果 meterType 是数组，且包含多个值
       if (Array.isArray(meterType) && meterType.length > 0) {
-        // 拼接楼栋和层数，传递给后端 "8号楼3层"
-        this.queryParams.meterType = meterType.join("");  // 例如 "8号楼3层"
+        this.queryParams.meterType = meterType.join("");  // 拼接楼栋和层数，不加空格
       }
 
       // 确保日期范围有效
@@ -654,8 +665,7 @@ export default {
 
       // 执行获取数据的请求
       this.getList();
-    }
-    ,
+    },
 
     // 格式化日期为符合DATETIME格式的字符串
     formatDate(date) {
