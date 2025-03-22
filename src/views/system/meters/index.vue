@@ -12,9 +12,11 @@
                 placeholder="请选择楼栋和层数"
                 clearable
                 size="small"
-                @change="handleMeterTypeChange"
                 :value-format="'array'"
+                :props="{ checkStrictly: false, multiple: false }"
+              @change="handleMeterTypeChange"
               />
+
             </el-form-item>
           </el-col>
           <el-col :span="3">
@@ -435,86 +437,86 @@ export default {
           value: '1号楼',
           label: '1号楼',
           children: [
-            { value: '12层', label: '12层' },
-            { value: '3层', label: '3层' },
-            { value: '公用', label: '公用' },
+            { value: '1号楼12层', label: '12层' },
+            { value: '1号楼3层', label: '3层' },
+            { value: '1号楼公用', label: '公用' },
           ],
         },
         {
           value: '2号楼',
           label: '2号楼',
           children: [
-            { value: '1层', label: '1层' },
-            { value: '2层', label: '2层' },
-            { value: '3层', label: '3层' },
-            { value: '4层', label: '4层' },
-            { value: '5层', label: '5层' },
-            { value: '公用', label: '公用' },
+            { value: '2号楼1层', label: '1层' },
+            { value: '2号楼2层', label: '2层' },
+            { value: '2号楼3层', label: '3层' },
+            { value: '2号楼4层', label: '4层' },
+            { value: '2号楼5层', label: '5层' },
+            { value: '2号楼公用', label: '公用' },
           ],
         },
         {
           value: '3号楼',
           label: '3号楼',
           children: [
-            { value: '1层', label: '1层' },
-            { value: '2层', label: '2层' },
-            { value: '3层', label: '3层' },
-            { value: '4层', label: '4层' },
-            { value: '5层', label: '5层' },
-            { value: '公用', label: '公用' },
+            { value: '3号楼1层', label: '1层' },
+            { value: '3号楼2层', label: '2层' },
+            { value: '3号楼3层', label: '3层' },
+            { value: '3号楼4层', label: '4层' },
+            { value: '3号楼5层', label: '5层' },
+            { value: '3号楼公用', label: '公用' },
           ],
         },
         {
           value: '4号楼',
           label: '4号楼',
           children: [
-            { value: '1.2层', label: '1.2层' },
-            { value: '3层', label: '3层' },
-            { value: '4层', label: '4层' },
-            { value: '5层', label: '5层' },
-            { value: '公用', label: '公用' },
+            { value: '4号楼1.2层', label: '1.2层' },
+            { value: '4号楼3层', label: '3层' },
+            { value: '4号楼4层', label: '4层' },
+            { value: '4号楼5层', label: '5层' },
+            { value: '4号楼公用', label: '公用' },
           ],
         },
         {
           value: '5号楼',
           label: '5号楼',
           children: [
-            { value: '1层', label: '1层' },
-            { value: '2层', label: '2层' },
-            { value: '3层', label: '3层' },
-            { value: '4层', label: '4层' },
-            { value: '5层', label: '5层' },
-            { value: '6层', label: '6层' },
-            { value: '7层', label: '7层' },
-            { value: '8层', label: '8层' },
-            { value: '9层', label: '9层' },
-            { value: '10层', label: '10层' },
-            { value: '11层', label: '11层' },
-            { value: '12层', label: '12层' },
-            { value: '总表', label: '总表' },
+            { value: '5号楼1层', label: '1层' },
+            { value: '5号楼2层', label: '2层' },
+            { value: '5号楼3层', label: '3层' },
+            { value: '5号楼4层', label: '4层' },
+            { value: '5号楼5层', label: '5层' },
+            { value: '5号楼6层', label: '6层' },
+            { value: '5号楼7层', label: '7层' },
+            { value: '5号楼8层', label: '8层' },
+            { value: '5号楼9层', label: '9层' },
+            { value: '5号楼10层', label: '10层' },
+            { value: '5号楼11层', label: '11层' },
+            { value: '5号楼12层', label: '12层' },
+            { value: '5号楼总表', label: '总表' },
           ],
         },
         {
           value: '6号楼',
           label: '6号楼',
-          children: [{ value: '总表', label: '总表' }],
+          children: [{ value: '6号楼总表', label: '总表' }],
         },
         {
           value: '7号楼',
           label: '7号楼',
           children: [
-            { value: '3-8层', label: '3-8层' },
-            { value: '9-12层', label: '9-12层' },
+            { value: '7号楼3-8层', label: '3-8层' },
+            { value: '7号楼9-12层', label: '9-12层' },
           ],
         },
         {
           value: '8号楼',
           label: '8号楼',
           children: [
-            { value: '2层', label: '2层' },
-            { value: '3层', label: '3层' },
-            { value: '4层', label: '4层' },
-            { value: '总表', label: '总表' },
+            { value: '8号楼2层', label: '2层' },
+            { value: '8号楼3层', label: '3层' },
+            { value: '8号楼4层', label: '4层' },
+            { value: '8号楼总表', label: '总表' },
           ],
         },
         // 没有层数的楼栋
@@ -526,6 +528,7 @@ export default {
         { value: '城内北楼', label: '城内北楼' },
         { value: '城内南楼', label: '城内南楼' },
       ],
+
     };
   },
   created() {
@@ -634,25 +637,30 @@ export default {
       };
       this.resetForm('form');
     },
-    handleMeterTypeChange() {
-      // 获取选中的值并格式化为字符串（不加空格）
-      const meterType = this.queryParams.meterType;
+    handleMeterTypeChange(value) {
+      console.log('选中的值:', value);
 
-      // 如果选中多个值，将其格式化为字符串
-      if (Array.isArray(meterType) && meterType.length > 0) {
-        this.queryParams.meterTypeString = meterType.join(""); // 例如 "8号楼2层"
+      // 检查如果选中了子集值（例如 3号楼12层）
+      const isChild = value.some(item => item.includes('层') || item.includes('公用') || item.includes('总表'));
+
+      if (isChild) {
+        // 如果选中了子集，传递选中的子集值，并清空父级
+        this.queryParams.meterType = value[value.length - 1];  // 只保留选中的子集值
       } else {
-        this.queryParams.meterTypeString = ''; // 为空时清空显示值
+        // 如果没有选中子集，传递选中的父级值
+        this.queryParams.meterType = value[0];  // 只保留父级值
       }
+
+      console.log('当前 meterType:', this.queryParams.meterType);
     },
 
     // 查询电表管理列表
     handleQuery() {
       let meterType = this.queryParams.meterType;
 
-      // 如果 meterType 是数组，且包含多个值
-      if (Array.isArray(meterType) && meterType.length > 0) {
-        this.queryParams.meterType = meterType.join("");  // 拼接楼栋和层数，不加空格
+      // 确保只传递一个选中的值（父级或子集）
+      if (meterType) {
+        this.queryParams.meterType = meterType;
       }
 
       // 确保日期范围有效
@@ -663,10 +671,9 @@ export default {
         ];
       }
 
-      // 执行获取数据的请求
       this.getList();
-    },
-
+    }
+    ,
     // 格式化日期为符合DATETIME格式的字符串
     formatDate(date) {
       // 检查传入的date是否是有效的Date对象
