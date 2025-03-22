@@ -183,7 +183,7 @@
           <el-table-column label="余电总量" align="center" prop="initialValue" width="80px" />
           <el-table-column label="最近抄表时间" align="center" prop="lastReadingTime" width="120">
             <template slot-scope="scope">
-              <span>{{ parseTime(scope.row.lastReadingTime, '{y}-{m}-{d}') }}</span>
+              <span>{{ new Date(scope.row.lastReadingTime).toLocaleString() }}</span>
             </template>
           </el-table-column>
           <el-table-column label="状态" align="center" prop="status" />
