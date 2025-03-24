@@ -174,7 +174,7 @@
           <el-table-column type="selection" width="55" align="center" />
           <el-table-column label="id" align="center" prop="id" v-if="false" />
           <el-table-column label="电表号" align="center" prop="meterNumber" />
-          <el-table-column label="收发器id" align="center" prop="meterType" width="180px" />
+          <el-table-column label="收发器id" align="center" prop="meterType" width="150px" />
           <el-table-column label="门牌号" align="center" prop="address" width="180px" />
           <el-table-column label="户号" align="center" prop="householdNumber" width="80px" />
           <el-table-column label="购电量" align="center" prop="totalPowerUsage" width="80px" />
