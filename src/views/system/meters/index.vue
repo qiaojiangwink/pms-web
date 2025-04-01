@@ -164,6 +164,19 @@
             >
               手动同步
             </el-button>
+            <!-- 添加导入按钮 -->
+            <el-col :span="1.5">
+              <el-button
+                type="primary"
+                plain
+                icon="el-icon-upload2"
+                size="mini"
+                @click="openImportDialog"
+                v-hasPermi="['system:meters:import']"
+              >
+                导入表格
+              </el-button>
+            </el-col>
 
 
           </el-row>
@@ -225,6 +238,44 @@
         />
       </div>
     </div>
+
+    <!-- 导入表格对话框 -->
+    <el-dialog title="导入电表数据" :visible.sync="importDialogVisible" width="500px" append-to-body>
+      <div class="import-container">
+        <el-upload
+          class="upload-demo"
+          drag
+          action="#"
+          :auto-upload="false"
+          :show-file-list="true"
+          :on-change="handleFileChange"
+          :before-upload="beforeUpload"
+          :on-success="handleImportSuccess"
+          :on-error="handleImportError"
+          accept=".xlsx, .xls"
+        >
+          <i class="el-icon-upload"></i>
+          <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
+          <div class="el-upload__tip" slot="tip">只能上传 xlsx/xls 文件</div>
+        </el-upload>
+
+        <div class="template-download">
+          <el-button
+            type="success"
+            plain
+            icon="el-icon-download"
+            size="mini"
+            @click="downloadTemplate"
+          >
+            下载导入模板
+          </el-button>
+        </div>
+      </div>
+
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="closeImportDialog">取 消</el-button>
+      </div>
+    </el-dialog>
 
     <!-- 添加或修改电表管理对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body :close-on-click-modal="false">
@@ -349,13 +400,18 @@ import {
   writeMeter,
   switchControl,
   setPower,
-  syncData
+  syncData,
+  downloadTemplate,
+  importMeters
 } from '@/api/system/meters';
-
 export default {
   name: 'Meters',
   data() {
     return {
+      // 显示导入表格的对话框
+      importDialogVisible: false,
+      // 导入表格的相关状态
+      importFile: null,
       selectedMeterNumber: null,  // 保存选中的电表号
       // 遮罩层
       loading: true,
@@ -992,6 +1048,136 @@ export default {
       };
       // 不需要调用this.resetForm，因为该组件不一定存在
     },
+
+    // 打开导入对话框
+    openImportDialog() {
+      this.importDialogVisible = true;
+    },
+
+    // 处理文件选择变化
+    handleFileChange(file) {
+      this.importFile = file.raw;
+      // 自动触发上传
+      this.submitImport();
+    },
+
+    // 上传文件前校验
+    beforeUpload(file) {
+      const isExcel = file.name.endsWith('.xlsx');
+      if (!isExcel) {
+        this.$modal.msgError('请上传正确的Excel文件(.xlsx格式)');
+        return false;
+      }
+      return true;
+    },
+
+    // 导入成功后的处理
+    handleImportSuccess(response) {
+      if (response === '导入成功') {
+        this.$modal.msgSuccess('导入成功');
+        this.importDialogVisible = false;
+        this.getList();  // 更新表格
+      } else {
+        this.$modal.msgError(response || '导入失败');
+      }
+    },
+
+    // 导入失败后的处理
+    handleImportError(error) {
+      this.$modal.msgError(error.message || '文件上传失败，请检查文件格式');
+    },
+
+    // 导入文件提交
+    submitImport() {
+      if (!this.importFile) {
+        this.$modal.msgError('请先选择文件');
+        return;
+      }
+
+      // 显示加载中提示
+      const loadingInstance = this.$loading({
+        lock: true,
+        text: '导入中，请稍候...',
+        spinner: 'el-icon-loading',
+        background: 'rgba(0, 0, 0, 0.7)',
+      });
+
+      // 使用 importMeters 方法来进行导入
+      importMeters(this.importFile).then(response => {
+        loadingInstance.close();
+        if (response === '导入成功') {
+          this.$modal.msgSuccess('导入成功');
+          this.importDialogVisible = false;
+          this.getList();
+        } else {
+          this.$modal.msgError(response || '导入失败');
+        }
+      }).catch(error => {
+        loadingInstance.close();
+        this.$modal.msgError(error.message || '文件上传失败，请检查文件格式');
+      });
+    },
+
+    closeImportDialog() {
+      this.importDialogVisible = false;
+    },
+    // 下载模板
+    downloadTemplate() {
+      downloadTemplate().then(response => {
+        // 创建一个临时的 <a> 标签来触发文件下载
+        const blob = response;
+        const link = document.createElement('a');
+        const url = window.URL.createObjectURL(blob);
+        link.href = url;
+        link.download = '电表管理模板.xlsx';  // 设置下载的文件名
+        link.click();
+        window.URL.revokeObjectURL(url);  // 释放 URL 对象
+      }).catch(error => {
+        this.$modal.msgError('下载模板失败: ' + error.message);
+      });
+    }
   },
 };
 </script>
+
+<style scoped>
+.import-container {
+  padding: 20px;
+}
+
+.upload-demo {
+  width: 100%;
+}
+
+.el-upload {
+  width: 100%;
+}
+
+.el-upload-dragger {
+  width: 100%;
+  height: 200px;
+}
+
+.template-download {
+  margin-top: 20px;
+  text-align: center;
+}
+
+.el-upload__tip {
+  color: #909399;
+  font-size: 12px;
+  margin-top: 10px;
+}
+
+.el-upload__text {
+  color: #606266;
+  font-size: 14px;
+  text-align: center;
+  margin: 10px 0;
+}
+
+.el-upload__text em {
+  color: #409EFF;
+  font-style: normal;
+}
+</style>

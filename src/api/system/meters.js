@@ -94,3 +94,27 @@ export function syncData() {
     method: 'post',  // 使用POST方法
   });
 }
+
+// 下载电表管理模板
+export function downloadTemplate() {
+  return request({
+    url: '/system/meters/downloadTemplate',  // 后端接口地址
+    method: 'get',
+    responseType: 'blob'  // 确保返回的是文件流
+  })
+}
+// 导入电表数据
+export function importMeters(file) {
+  const formData = new FormData();
+  formData.append('file', file);  // 确保参数名为'file'，与后端@RequestParam("file")对应
+
+  return request({
+    url: '/system/meters/import',
+    method: 'post',
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+    data: formData,
+    responseType: 'text'  // 因为后端返回的是文本
+  });
+}
