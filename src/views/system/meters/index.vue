@@ -201,7 +201,7 @@
           </el-table-column>
           <el-table-column label="状态" align="center" prop="status" />
           <el-table-column label="类别" align="center" prop="category" />
-          <el-table-column label="备注" align="center" prop="notes" />
+          <el-table-column label="变比" align="center" prop="notes" />
           <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="150">
             <template slot-scope="scope">
               <el-button
@@ -310,8 +310,8 @@
         <el-form-item label="类别" prop="category">
           <el-input v-model="form.category" placeholder="请输入类别" />
         </el-form-item>
-        <el-form-item label="备注" prop="notes">
-          <el-input v-model="form.notes" type="textarea" placeholder="请输入内容" />
+        <el-form-item label="变比" prop="notes">
+          <el-input v-model="form.notes" placeholder="请输入变比" />
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
