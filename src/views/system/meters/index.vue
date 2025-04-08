@@ -584,17 +584,11 @@ export default {
         { value: '城内北楼', label: '城内北楼' },
         { value: '城内南楼', label: '城内南楼' },
       ],
+      selectedId: null, // 新增选中行ID跟踪字段
 
     };
   },
   created() {
-    // 获取当前时间
-    const now = new Date();
-    // 计算半年前的时间
-    const sixMonthsAgo = new Date();
-    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
-    // 设置默认的查询时间范围为最近半年
-    this.queryParams.lastReadingTime = [sixMonthsAgo, now];
     this.getList();
   },
   methods: {
@@ -764,12 +758,13 @@ export default {
       this.single = selection.length !== 1;
       this.multiple = !selection.length;
 
-      // 确保选择了电表后，获取并保存电表号和户号
       if (selection.length > 0) {
-        const selectedMeter = selection[0]; // 只选择单个电表
+        const selectedMeter = selection[0];
+        this.selectedId = selectedMeter.id; // 保存选中行ID
         this.selectedMeterNumber = selectedMeter.meterNumber;  // 保存电表号
         this.selectedHouseholdNumber = selectedMeter.householdNumber;  // 保存户号
-        console.log('选中的电表号: ', this.selectedMeterNumber, '选中的户号: ', this.selectedHouseholdNumber);  // 打印选择的电表号和户号
+        this.selectedMeterType = selectedMeter.meterType;  // 保存收发器id
+        console.log('选中的电表号: ', this.selectedMeterNumber, '选中的户号: ', this.selectedHouseholdNumber, '选中的收发器id: ', this.selectedMeterType);  // 打印选择的电表号和户号
       }
     },
     /** 新增按钮操作 */
@@ -821,49 +816,57 @@ export default {
     },
     // 写表对话框
     handleWriteMeter() {
-      if (!this.selectedMeterNumber || !this.selectedHouseholdNumber) {
-        this.$modal.msgError('请先选择电表');
-        return;
+      if (!this.selectedId) {
+          this.$modal.msgError('请先选择电表');
+          return;
       }
 
-      // 根据选中的电表和户号初始化对话框数据
-      const selectedMeter = this.metersList.find(item => item.meterNumber === this.selectedMeterNumber);
+      const selectedMeter = this.metersList.find(item => item.id === this.selectedId);
+      if (!selectedMeter) {
+          this.$modal.msgError('未找到选中的电表数据');
+          return;
+      }
+
       this.writeForm.meterNumber = selectedMeter.meterNumber;
       this.writeForm.householdNumber = selectedMeter.householdNumber;
-      this.writeForm.remainingPower = selectedMeter.remainingPower; // 默认值
-      this.writeForm.meterType = selectedMeter.meterType;  // 获取并设置收发器id
+      this.writeForm.remainingPower = selectedMeter.remainingPower;
+      this.writeForm.meterType = selectedMeter.meterType;
 
       this.writeDialogVisible = true;
     },
-    // 分合闸对话框
     handleSwitchControl() {
-      if (!this.selectedMeterNumber || !this.selectedHouseholdNumber) {
-        this.$modal.msgError('请先选择电表');
-        return;
+      if (!this.selectedId) {
+          this.$modal.msgError('请先选择电表');
+          return;
       }
 
-      // 根据选中的电表和户号初始化对话框数据
-      const selectedMeter = this.metersList.find(item => item.meterNumber === this.selectedMeterNumber);
+      const selectedMeter = this.metersList.find(item => item.id === this.selectedId);
+      if (!selectedMeter) {
+          this.$modal.msgError('未找到选中的电表数据');
+          return;
+      }
+
       this.switchForm.meterNumber = selectedMeter.meterNumber;
       this.switchForm.householdNumber = selectedMeter.householdNumber;
-      this.switchForm.switchCommand = null;
-      this.switchForm.meterType = selectedMeter.meterType;  // 获取并设置收发器id
+      this.switchForm.meterType = selectedMeter.meterType;
 
       this.switchDialogVisible = true;
     },
-    // 功率设置对话框
     handlePowerSetting() {
-      if (!this.selectedMeterNumber || !this.selectedHouseholdNumber) {
-        this.$modal.msgError('请先选择电表');
-        return;
+      if (!this.selectedId) {
+          this.$modal.msgError('请先选择电表');
+          return;
       }
 
-      // 根据选中的电表和户号初始化对话框数据
-      const selectedMeter = this.metersList.find(item => item.meterNumber === this.selectedMeterNumber);
+      const selectedMeter = this.metersList.find(item => item.id === this.selectedId);
+      if (!selectedMeter) {
+          this.$modal.msgError('未找到选中的电表数据');
+          return;
+      }
+
       this.powerForm.meterNumber = selectedMeter.meterNumber;
       this.powerForm.householdNumber = selectedMeter.householdNumber;
-      this.powerForm.powerSetting = null;
-      this.powerForm.meterType = selectedMeter.meterType;  // 获取并设置收发器id
+      this.powerForm.meterType = selectedMeter.meterType;
 
       this.powerDialogVisible = true;
     },
