@@ -375,8 +375,12 @@
         </el-form-item>
         <el-form-item label="功率设置" prop="powerSetting">
           <el-select v-model="powerForm.powerSetting" placeholder="请选择">
-            <el-option label="300W" value="01"></el-option>
-            <el-option label="350W" value="02"></el-option>
+            <el-option
+              v-for="item in powerOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value">
+            </el-option>
           </el-select>
         </el-form-item>
       </el-form>
@@ -486,7 +490,7 @@ export default {
         householdNumber: null,
         powerSetting: null,
       },
-      // 定义楼栋和层数的级联选项
+      powerOptions: [], // 新增功率选项数组
       // 定义楼栋和层数的级联选项
       buildingOptions: [
         {
@@ -590,8 +594,28 @@ export default {
   },
   created() {
     this.getList();
+    this.generatePowerOptions(); // 初始化时生成功率选项
   },
   methods: {
+    generatePowerOptions() {
+      const options = [];
+      for (let power = 300; power <= 8800; power += 50) {
+        let value = (power - 300) / 50 + 1;
+        let valueStr;
+        if (value < 10) {
+          valueStr = '0' + value;
+        } else if (value < 100) {
+          valueStr = '' + value;
+        } else {
+          valueStr = '' + value; // 对于三位数，直接转换为字符串
+        }
+        options.push({
+          label: power + 'W',
+          value: valueStr
+        });
+      }
+      this.powerOptions = options;
+    },
     /** 处理抄表按钮的点击 */
     handleMeterReading(row) {
       let meterNumber;
