@@ -3,33 +3,28 @@
     <div class="Jcommon-layout-center">
       <el-row class="Jcommon-search-box" :gutter="16">
         <el-form :model="queryParams" ref="queryForm" v-show="showSearch">
-          <!-- 第一排四个 -->
           <el-row :gutter="16">
-            <el-col :span="6">
+            <el-col :span="4">
               <el-form-item label="门牌号" prop="mph">
                 <el-input v-model="queryParams.mph" placeholder="请输入门牌号" clearable size="small" @keyup.enter.native="handleQuery"/>
               </el-form-item>
             </el-col>
-            <el-col :span="6">
+            <el-col :span="4">
               <el-form-item label="收发器号" prop="sfqid">
                 <el-input v-model="queryParams.sfqid" placeholder="请输入收发器号" clearable size="small" @keyup.enter.native="handleQuery"/>
               </el-form-item>
             </el-col>
-            <el-col :span="6">
+            <el-col :span="4">
               <el-form-item label="电表号" prop="dbh">
                 <el-input v-model="queryParams.dbh" placeholder="请输入电表号" clearable size="small" @keyup.enter.native="handleQuery"/>
               </el-form-item>
             </el-col>
-            <el-col :span="6">
+            <el-col :span="4">
               <el-form-item label="户号" prop="hh">
                 <el-input v-model="queryParams.hh" placeholder="请输入户号" clearable size="small" @keyup.enter.native="handleQuery"/>
               </el-form-item>
             </el-col>
-          </el-row>
-
-          <!-- 第二排两个输入项 + 按钮 -->
-          <el-row :gutter="16">
-            <el-col :span="6">
+            <el-col :span="4">
               <el-form-item label="购电时间" prop="gdsj">
                 <el-date-picker
                   clearable
@@ -37,23 +32,13 @@
                   v-model="queryParams.gdsj"
                   type="date"
                   value-format="yyyy-MM-dd"
-                  placeholder="选择购电时间"
+                  placeholder="选择购电日期"
                 />
               </el-form-item>
             </el-col>
-            <el-col :span="6">
-              <el-form-item label="状态" prop="status">
-                <el-input v-model="queryParams.status" placeholder="请输入状态" clearable size="small" @keyup.enter.native="handleQuery"/>
-              </el-form-item>
-            </el-col>
-            <el-col :span="12">
+            <el-col :span="4">
               <el-form-item>
-                <el-button
-                  type="primary"
-                  icon="el-icon-search"
-                  size="mini"
-                  @click="handleQuery"
-                >搜索</el-button>
+                <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
                 <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
               </el-form-item>
             </el-col>
@@ -117,13 +102,13 @@
 
         <JTable v-loading="loading" :data="gdList" @selection-change="handleSelectionChange">
           <el-table-column type="selection" width="55" align="center" />
-          <el-table-column label="门牌号" align="center" prop="mph" width="120px" />
-          <el-table-column label="收发器号" align="center" prop="sfqid" />
+          <el-table-column label="门牌号" align="center" prop="mph" width="150px" />
+          <el-table-column label="收发器号" align="center" prop="sfqid" width="120px"/>
           <el-table-column label="电表号" align="center" prop="dbh" />
           <el-table-column label="户号" align="center" prop="hh" />
           <el-table-column label="购电时间" align="center" prop="gdsj" width="180">
             <template slot-scope="scope">
-              <span>{{ parseTime(scope.row.gdsj, '{y}-{m}-{d}') }}</span>
+              <span>{{ parseTime(scope.row.gdsj, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
             </template>
           </el-table-column>
           <el-table-column label="剩余电量" align="center" prop="sydl" />
@@ -133,13 +118,13 @@
           <el-table-column label="状态" align="center" prop="status" />
           <el-table-column label="前购电时间" align="center" prop="qgdl" width="180">
             <template slot-scope="scope">
-              <span>{{ parseTime(scope.row.qgdl, '{y}-{m}-{d}') }}</span>
+              <span>{{ parseTime(scope.row.qgdl, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
             </template>
           </el-table-column>
           <el-table-column label="电价" align="center" prop="dj" />
           <el-table-column label="ske" align="center" prop="ske" />
           <el-table-column label="ssk" align="center" prop="ssk" />
-          <el-table-column label="change" align="center" prop="change" />
+          <el-table-column label="change1" align="center" prop="change1" />
           <el-table-column label="joueno" align="center" prop="joueno" width="180px" />
           <el-table-column label="idserial" align="center" prop="idserial"  width="120px" />
           <el-table-column label="支付方式" align="center" prop="paytype" />
@@ -206,7 +191,7 @@
                 v-model="form.gdsj"
                 type="date"
                 value-format="yyyy-MM-dd"
-                placeholder="选择购电时间"
+                placeholder="选择购电日期"
               />
             </el-form-item>
           </el-col>
@@ -241,7 +226,7 @@
                 v-model="form.qgdl"
                 type="date"
                 value-format="yyyy-MM-dd"
-                placeholder="选择前购电时间"
+                placeholder="选择前购电日期"
               />
             </el-form-item>
           </el-col>
@@ -261,8 +246,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="change" prop="change">
-              <el-input v-model="form.change" placeholder="请输入change" />
+            <el-form-item label="change1" prop="change1">
+              <el-input v-model="form.change1" placeholder="请输入change1" />
             </el-form-item>
           </el-col>
           <el-col :span="8">
@@ -340,7 +325,7 @@ export default {
         dj: null,
         ske: null,
         ssk: null,
-        change: null,
+        change1: null,
         joueno: null,
         idserial: null,
         paytype: null,
@@ -360,6 +345,7 @@ export default {
     /** 查询购电日志列表 */
     getList() {
       this.loading = true;
+      // 直接传 this.queryParams，不要手动加 %
       listGd(this.queryParams).then(response => {
         this.gdList = response.data.list;
         this.total = response.data.pagination.total;
@@ -389,7 +375,7 @@ export default {
         dj: null,
         ske: null,
         ssk: null,
-        change: null,
+        change1: null,
         joueno: null,
         idserial: null,
         paytype: null,
