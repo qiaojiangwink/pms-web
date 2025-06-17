@@ -139,13 +139,14 @@ export const constantRoutes = [
     ]
   },
   {
-    path: '/tool/gen-edit',
+    path: '/tool/gen-edit/:tableId(\\d+)',
     component: Layout,
     hidden: true,
+    permissions: ['tool:gen:edit'],
     children: [
       {
         path: 'index',
-        component: (resolve) => require(['@/views/tool/gen/editTable'], resolve),
+        component: () => import('@/views/tool/gen/editTable'),
         name: 'GenEdit',
         meta: { title: '修改生成配置', activeMenu: '/tool/gen'}
       }

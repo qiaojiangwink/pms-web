@@ -5,18 +5,13 @@
         <el-form :model="queryParams" ref="queryForm" v-show="showSearch">
           <!-- 使用 Cascader 级联选择器 -->
           <el-col :span="4">
-            <el-form-item label="楼栋和层数" prop="meterType">
-              <el-cascader
+            <el-form-item label="电表类型" prop="meterType">
+              <MeterTypeSelector
                 v-model="queryParams.meterType"
-                :options="buildingOptions"
-                placeholder="请选择楼栋和层数"
-                clearable
+                placeholder="请选择电表类型"
                 size="small"
-                :value-format="'array'"
-                :props="{ checkStrictly: false, multiple: false }"
-              @change="handleMeterTypeChange"
+                @change="handleMeterTypeChange"
               />
-
             </el-form-item>
           </el-col>
           <el-col :span="3">
@@ -107,6 +102,16 @@
                 @click="handleDelete"
                 v-hasPermi="['system:meters:remove']"
               >删除
+              </el-button>
+            </el-col>
+            <el-col :span="1.5">
+              <el-button
+                type="primary"
+                plain
+                icon="el-icon-data-line"
+                size="mini"
+                @click="handleElectricUsage"
+              >用电记录查询
               </el-button>
             </el-col>
 
@@ -408,8 +413,12 @@ import {
   downloadTemplate,
   importMeters
 } from '@/api/system/meters';
+import MeterTypeSelector from '@/components/MeterTypeSelector';
 export default {
   name: 'Meters',
+  components: {
+    MeterTypeSelector
+  },
   data() {
     return {
       // 显示导入表格的对话框
@@ -439,7 +448,8 @@ export default {
       open: false,
       // 查询参数
       queryParams: {
-        meterType: [], // 初始化为一个空数组, // 用于绑定楼栋和层数
+        meterType: null, // 电表类型
+        queryType: 'exact', // 查询类型：fuzzy(模糊) 或 exact(精准)
         currentPage: 1,
         pageSize: 10,
         address: null,        // 新增查询字段
@@ -491,103 +501,6 @@ export default {
         powerSetting: null,
       },
       powerOptions: [], // 新增功率选项数组
-      // 定义楼栋和层数的级联选项
-      buildingOptions: [
-        {
-          value: '1号楼',
-          label: '1号楼',
-          children: [
-            { value: '1号楼12层', label: '12层' },
-            { value: '1号楼3层', label: '3层' },
-            { value: '1号楼公用', label: '公用' },
-          ],
-        },
-        {
-          value: '2号楼',
-          label: '2号楼',
-          children: [
-            { value: '2号楼1层', label: '1层' },
-            { value: '2号楼2层', label: '2层' },
-            { value: '2号楼3层', label: '3层' },
-            { value: '2号楼4层', label: '4层' },
-            { value: '2号楼5层', label: '5层' },
-            { value: '2号楼公用', label: '公用' },
-          ],
-        },
-        {
-          value: '3号楼',
-          label: '3号楼',
-          children: [
-            { value: '3号楼1层', label: '1层' },
-            { value: '3号楼2层', label: '2层' },
-            { value: '3号楼3层', label: '3层' },
-            { value: '3号楼4层', label: '4层' },
-            { value: '3号楼5层', label: '5层' },
-            { value: '3号楼公用', label: '公用' },
-          ],
-        },
-        {
-          value: '4号楼',
-          label: '4号楼',
-          children: [
-            { value: '4号楼1.2层', label: '1.2层' },
-            { value: '4号楼3层', label: '3层' },
-            { value: '4号楼4层', label: '4层' },
-            { value: '4号楼5层', label: '5层' },
-            { value: '4号楼公用', label: '公用' },
-          ],
-        },
-        {
-          value: '5号楼',
-          label: '5号楼',
-          children: [
-            { value: '5号楼1层', label: '1层' },
-            { value: '5号楼2层', label: '2层' },
-            { value: '5号楼3层', label: '3层' },
-            { value: '5号楼4层', label: '4层' },
-            { value: '5号楼5层', label: '5层' },
-            { value: '5号楼6层', label: '6层' },
-            { value: '5号楼7层', label: '7层' },
-            { value: '5号楼8层', label: '8层' },
-            { value: '5号楼9层', label: '9层' },
-            { value: '5号楼10层', label: '10层' },
-            { value: '5号楼11层', label: '11层' },
-            { value: '5号楼12层', label: '12层' },
-            { value: '5号楼总表', label: '总表' },
-          ],
-        },
-        {
-          value: '6号楼',
-          label: '6号楼',
-          children: [{ value: '6号楼总表', label: '总表' }],
-        },
-        {
-          value: '7号楼',
-          label: '7号楼',
-          children: [
-            { value: '7号楼3-8层', label: '3-8层' },
-            { value: '7号楼9-12层', label: '9-12层' },
-          ],
-        },
-        {
-          value: '8号楼',
-          label: '8号楼',
-          children: [
-            { value: '8号楼2层', label: '2层' },
-            { value: '8号楼3层', label: '3层' },
-            { value: '8号楼4层', label: '4层' },
-            { value: '8号楼总表', label: '总表' },
-          ],
-        },
-        // 没有层数的楼栋
-        { value: '留中南楼', label: '留中南楼' },
-        { value: '留北楼', label: '留北楼' },
-        { value: '博士北', label: '博士北' },
-        { value: '博士南', label: '博士南' },
-        { value: '研究生', label: '研究生' },
-        { value: '城内北楼', label: '城内北楼' },
-        { value: '城内南楼', label: '城内南楼' },
-      ],
       selectedId: null, // 新增选中行ID跟踪字段
 
     };
@@ -711,21 +624,17 @@ export default {
       };
       this.resetForm('form');
     },
-    handleMeterTypeChange(value) {
-      console.log('选中的值:', value);
-
-      // 检查如果选中了子集值（例如 3号楼12层）
-      const isChild = value.some(item => item.includes('层') || item.includes('公用') || item.includes('总表'));
-
-      if (isChild) {
-        // 如果选中了子集，传递选中的子集值，并清空父级
-        this.queryParams.meterType = value[value.length - 1];  // 只保留选中的子集值
-      } else {
-        // 如果没有选中子集，传递选中的父级值
-        this.queryParams.meterType = value[0];  // 只保留父级值
-      }
-
-      console.log('当前 meterType:', this.queryParams.meterType);
+    handleMeterTypeChange(value, queryType) {
+      console.log('选中的值:', value, '查询类型:', queryType);
+      
+      // 直接使用选中的值
+      this.queryParams.meterType = value;
+      
+      // 可以根据queryType进行不同的处理
+      // queryType: 'fuzzy' 表示父类模糊查询，'exact' 表示子类精准查询
+      this.queryParams.queryType = queryType;
+      
+      console.log('当前 meterType:', this.queryParams.meterType, '查询类型:', this.queryParams.queryType);
     },
 
     // 查询电表管理列表
@@ -773,7 +682,8 @@ export default {
       const sixMonthsAgo = new Date();
       sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
       this.queryParams.lastReadingTime = [sixMonthsAgo, now];
-      this.queryParams.meterType = []; // 仅重置其他字段
+      this.queryParams.meterType = null; // 重置电表类型
+      this.queryParams.queryType = 'exact'; // 重置查询类型
       this.handleQuery();
     },
     // 在handleSelectionChange方法中保存选中的电表号
@@ -1162,6 +1072,10 @@ export default {
       }).catch(error => {
         this.$modal.msgError('下载模板失败: ' + error.message);
       });
+    },
+    // 跳转到用电记录查询页面
+    handleElectricUsage() {
+      this.$router.push('/system/electric-usage');
     }
   },
 };
