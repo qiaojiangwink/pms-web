@@ -55,6 +55,14 @@
             <el-form-item>
               <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
               <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+              <el-button
+                type="warning"
+                plain
+                icon="el-icon-download"
+                size="mini"
+                @click="handleExport"
+                v-hasPermi="['system:electricUsage:export']"
+              >导出</el-button>
             </el-form-item>
           </el-col>
         </el-form>
@@ -117,22 +125,10 @@
           </el-col>
         </el-row>
 
-        <!-- 操作按钮 -->
-        <div class="Jcommon-head">
-          <el-row :gutter="10" class="mb8">
-            <el-col :span="1.5">
-              <el-button
-                type="warning"
-                plain
-                icon="el-icon-download"
-                size="mini"
-                @click="handleExport"
-                v-hasPermi="['system:electricUsage:export']"
-              >导出</el-button>
-            </el-col>
-          </el-row>
-          <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
-        </div>
+<!--        &lt;!&ndash; 操作按钮 &ndash;&gt;-->
+<!--        <div class="Jcommon-head">-->
+<!--          <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>-->
+<!--        </div>-->
 
         <!-- 数据表格 -->
         <JTable v-loading="loading" :data="usageList" @selection-change="handleSelectionChange">
@@ -194,6 +190,7 @@
           :total="total"
           :page.sync="queryParams.pageNum"
           :limit.sync="queryParams.pageSize"
+          :page-sizes="pageSizes"
           @pagination="getList"
         />
       </div>
@@ -272,13 +269,13 @@ export default {
       // 查询参数
       queryParams: {
         pageNum: 1,
-        pageSize: 10,
+        pageSize: 50,
         address: null,
         meterType: null,
         queryType: 'exact', // 查询类型：fuzzy(模糊) 或 exact(精准)
         householdNumber: null,
         recordDate: null
-      }
+      },
     };
   },
   created() {
@@ -372,14 +369,14 @@ export default {
     /** 电表类型选择变化处理 */
     handleMeterTypeChange(value, queryType) {
       console.log('选中的值:', value, '查询类型:', queryType);
-      
+
       // 直接使用选中的值
       this.queryParams.meterType = value;
-      
+
       // 保存查询类型
       // queryType: 'fuzzy' 表示父类模糊查询，'exact' 表示子类精准查询
       this.queryParams.queryType = queryType;
-      
+
       this.handleQuery();
     }
   }

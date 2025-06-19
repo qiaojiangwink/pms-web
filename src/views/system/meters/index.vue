@@ -451,7 +451,7 @@ export default {
         meterType: null, // 电表类型
         queryType: 'exact', // 查询类型：fuzzy(模糊) 或 exact(精准)
         currentPage: 1,
-        pageSize: 10,
+        pageSize: 50,
         address: null,        // 新增查询字段
         initialValue: null,  // 新增查询字段
         meterNumber: null,
@@ -464,6 +464,8 @@ export default {
         category: null,
         notes: null,
       },
+      // 分页选项
+      pageSizes: [50, 200, 500],
       // 表单参数
       form: {
         id: null,
@@ -626,14 +628,14 @@ export default {
     },
     handleMeterTypeChange(value, queryType) {
       console.log('选中的值:', value, '查询类型:', queryType);
-      
+
       // 直接使用选中的值
       this.queryParams.meterType = value;
-      
+
       // 可以根据queryType进行不同的处理
       // queryType: 'fuzzy' 表示父类模糊查询，'exact' 表示子类精准查询
       this.queryParams.queryType = queryType;
-      
+
       console.log('当前 meterType:', this.queryParams.meterType, '查询类型:', this.queryParams.queryType);
     },
 
