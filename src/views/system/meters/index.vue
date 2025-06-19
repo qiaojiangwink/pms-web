@@ -169,6 +169,32 @@
             >
               手动同步
             </el-button>
+
+            <!-- 批量操作按钮 -->
+            <el-button
+              type="primary"
+              plain
+              icon="el-icon-edit"
+              size="mini"
+              :disabled="!selectedMeterInfo.meterNumber || !selectedMeterInfo.meterType"
+              @click="handleBatchWriteMeter"
+              v-hasPermi="['system:meters:write']"
+            >
+              批量写表(清零)
+            </el-button>
+
+            <el-button
+              type="danger"
+              plain
+              icon="el-icon-switch-button"
+              size="mini"
+              :disabled="!selectedMeterInfo.meterNumber || !selectedMeterInfo.meterType"
+              @click="handleBatchSwitchControl"
+              v-hasPermi="['system:meters:switch']"
+            >
+              批量分合闸
+            </el-button>
+
             <!-- 添加导入按钮 -->
             <el-col :span="1.5">
               <el-button
@@ -394,6 +420,29 @@
         <el-button @click="cancelPowerDialog">取 消</el-button>
       </div>
     </el-dialog>
+
+    <!-- 批量分合闸对话框 -->
+    <el-dialog title="批量电表分合闸控制" :visible.sync="batchSwitchDialogVisible" width="400px" append-to-body
+               :close-on-click-modal="false">
+      <el-form ref="batchSwitchForm" :model="batchSwitchForm" label-width="100px">
+        <el-form-item label="电表号">
+          <el-input v-model="batchSwitchForm.meterNumber" disabled />
+        </el-form-item>
+        <el-form-item label="收发器ID">
+          <el-input v-model="batchSwitchForm.meterType" disabled />
+        </el-form-item>
+        <el-form-item label="控制命令" prop="switchCommand">
+          <el-select v-model="batchSwitchForm.switchCommand" placeholder="请选择">
+            <el-option label="分闸" value="10"></el-option>
+            <el-option label="合闸" value="20"></el-option>
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="submitBatchSwitchForm">确 定</el-button>
+        <el-button @click="cancelBatchSwitchDialog">取 消</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -411,7 +460,9 @@ import {
   setPower,
   syncData,
   downloadTemplate,
-  importMeters
+  importMeters,
+  batchWriteMeter,
+  batchSwitchControl
 } from '@/api/system/meters';
 import MeterTypeSelector from '@/components/MeterTypeSelector';
 export default {
@@ -504,6 +555,17 @@ export default {
       },
       powerOptions: [], // 新增功率选项数组
       selectedId: null, // 新增选中行ID跟踪字段
+      // 批量操作相关
+      selectedMeterInfo: {
+        meterNumber: null,
+        meterType: null
+      },
+      batchSwitchDialogVisible: false,
+      batchSwitchForm: {
+        meterNumber: null,
+        meterType: null,
+        switchCommand: null,
+      },
 
     };
   },
@@ -700,7 +762,30 @@ export default {
         this.selectedMeterNumber = selectedMeter.meterNumber;  // 保存电表号
         this.selectedHouseholdNumber = selectedMeter.householdNumber;  // 保存户号
         this.selectedMeterType = selectedMeter.meterType;  // 保存收发器id
-        console.log('选中的电表号: ', this.selectedMeterNumber, '选中的户号: ', this.selectedHouseholdNumber, '选中的收发器id: ', this.selectedMeterType);  // 打印选择的电表号和户号
+        
+        // 检查所有选中的电表是否具有相同的电表号和收发器ID
+        const firstMeter = selection[0];
+        const allSameMeterInfo = selection.every(meter => 
+          meter.meterNumber === firstMeter.meterNumber && 
+          meter.meterType === firstMeter.meterType
+        );
+        
+        if (allSameMeterInfo) {
+          // 如果选中的电表都是相同电表号和收发器ID，启用批量操作
+          this.selectedMeterInfo.meterNumber = firstMeter.meterNumber;
+          this.selectedMeterInfo.meterType = firstMeter.meterType;
+        } else {
+          // 否则禁用批量操作
+          this.selectedMeterInfo.meterNumber = null;
+          this.selectedMeterInfo.meterType = null;
+        }
+        
+        console.log('选中的电表号: ', this.selectedMeterNumber, '选中的户号: ', this.selectedHouseholdNumber, '选中的收发器id: ', this.selectedMeterType);
+        console.log('批量操作信息: ', this.selectedMeterInfo);
+      } else {
+        // 没有选中任何项时，清空批量操作信息
+        this.selectedMeterInfo.meterNumber = null;
+        this.selectedMeterInfo.meterType = null;
       }
     },
     /** 新增按钮操作 */
@@ -1078,6 +1163,95 @@ export default {
     // 跳转到用电记录查询页面
     handleElectricUsage() {
       this.$router.push('/system/electric-usage');
+    },
+    
+    // 批量写表(清零)
+    handleBatchWriteMeter() {
+      if (!this.selectedMeterInfo.meterNumber || !this.selectedMeterInfo.meterType) {
+        this.$modal.msgError('请先选择相同电表号和收发器ID的电表');
+        return;
+      }
+      
+      this.$modal.confirm('确认要对电表号 "' + this.selectedMeterInfo.meterNumber + '" 的所有户号进行批量写表(清零)操作吗？').then(() => {
+        const loading = this.$loading({
+          lock: true,
+          text: '正在执行批量写表操作...',
+          spinner: 'el-icon-loading',
+          background: 'rgba(0, 0, 0, 0.7)'
+        });
+        
+        batchWriteMeter(
+          this.selectedMeterInfo.meterNumber,
+          0, // remainingPower
+          this.selectedMeterInfo.meterType
+        ).then(response => {
+          loading.close();
+          // 显示后端返回的详细结果信息
+          this.$modal.msgSuccess(response.data || response);
+          this.getList();
+        }).catch(error => {
+          loading.close();
+          this.$modal.msgError('批量写表操作失败: ' + error.message);
+        });
+      }).catch(() => {});
+    },
+    
+    // 批量分合闸
+    handleBatchSwitchControl() {
+      if (!this.selectedMeterInfo.meterNumber || !this.selectedMeterInfo.meterType) {
+        this.$modal.msgError('请先选择相同电表号和收发器ID的电表');
+        return;
+      }
+      
+      this.batchSwitchForm.meterNumber = this.selectedMeterInfo.meterNumber;
+      this.batchSwitchForm.meterType = this.selectedMeterInfo.meterType;
+      this.batchSwitchForm.switchCommand = null;
+      this.batchSwitchDialogVisible = true;
+    },
+    
+    // 提交批量分合闸表单
+    submitBatchSwitchForm() {
+      if (!this.batchSwitchForm.switchCommand) {
+        this.$modal.msgError('请选择控制命令');
+        return;
+      }
+      
+      const loading = this.$loading({
+        lock: true,
+        text: '正在执行批量分合闸操作...',
+        spinner: 'el-icon-loading',
+        background: 'rgba(0, 0, 0, 0.7)'
+      });
+      
+      batchSwitchControl(
+        this.batchSwitchForm.meterNumber,
+        this.batchSwitchForm.switchCommand,
+        this.batchSwitchForm.meterType
+      ).then(response => {
+        loading.close();
+        this.batchSwitchDialogVisible = false;
+        // 显示后端返回的详细结果信息
+        this.$modal.msgSuccess(response.data || response);
+        this.getList();
+      }).catch(error => {
+        loading.close();
+        this.$modal.msgError('批量分合闸操作失败: ' + error.message);
+      });
+    },
+    
+    // 取消批量分合闸对话框
+    cancelBatchSwitchDialog() {
+      this.batchSwitchDialogVisible = false;
+      this.resetBatchSwitchForm();
+    },
+    
+    // 重置批量分合闸表单
+    resetBatchSwitchForm() {
+      this.batchSwitchForm = {
+        meterNumber: null,
+        meterType: null,
+        switchCommand: null,
+      };
     }
   },
 };

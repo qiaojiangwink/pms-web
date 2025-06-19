@@ -87,6 +87,24 @@ export function setPower(meterNumber, householdNumber, powerSetting, meterType) 
     data: { meterNumber, householdNumber, powerSetting, meterType }
   })
 }
+
+// 批量写表
+export function batchWriteMeter(meterNumber, remainingPower, meterType) {
+  return request({
+    url: '/system/meters/batchWrite',
+    method: 'post',
+    data: { meterNumber, remainingPower, meterType }
+  })
+}
+
+// 批量分合闸
+export function batchSwitchControl(meterNumber, switchCommand, meterType) {
+  return request({
+    url: '/system/meters/batchSwitch',
+    method: 'post',
+    data: { meterNumber, switchCommand, meterType }
+  })
+}
 // 手动同步数据
 export function syncData() {
   return request({
