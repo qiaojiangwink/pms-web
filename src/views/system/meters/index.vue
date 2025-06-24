@@ -48,7 +48,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="最近抄表时间" prop="lastReadingTime">
+            <el-form-item label="最近通讯时间" prop="lastReadingTime">
               <el-date-picker
                 v-model="queryParams.lastReadingTime"
                 type="daterange"
@@ -217,21 +217,21 @@
         <JTable v-loading="loading" :data="metersList" @selection-change="handleSelectionChange">
           <el-table-column type="selection" width="55" align="center" />
           <el-table-column label="id" align="center" prop="id" v-if="false" />
-          <el-table-column label="收发器id" align="center" prop="meterType" width="150px" />
-          <el-table-column label="电表号" align="center" prop="meterNumber" />
-          <el-table-column label="门牌号" align="center" prop="address" width="180px" />
+          <el-table-column label="收发器id" align="center" prop="meterType" width="160px" />
+          <el-table-column label="电表号" align="center" prop="meterNumber" width="150px" />
+          <el-table-column label="门牌号" align="center" prop="address" />
           <el-table-column label="户号" align="center" prop="householdNumber" width="80px" />
 <!--          <el-table-column label="购电量" align="center" prop="totalPowerUsage" width="80px" />-->
           <el-table-column label="剩余电量" align="center" prop="remainingPower" width="80px" />
 <!--          <el-table-column label="总购电量" align="center" prop="rechargePower" width="80px" />-->
 <!--          <el-table-column label="余电总量" align="center" prop="initialValue" width="80px" />-->
-          <el-table-column label="最近通讯时间" align="center" prop="lastReadingTime" width="135">
+          <el-table-column label="最近通讯时间" align="center" prop="lastReadingTime" width="150">
             <template slot-scope="scope">
               <span>{{ new Date(scope.row.lastReadingTime).toLocaleString() }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="通讯类型" align="center" prop="status" />
-          <el-table-column label="最近自动抄表时间" align="center" prop="category" />
+          <el-table-column label="通讯类型" align="center" prop="status" width="120px"/>
+          <el-table-column label="最近自动抄表时间" align="center" prop="category" width="180px"/>
 <!--          <el-table-column label="变比" align="center" prop="notes" />-->
 <!--          <el-table-column label="功率" align="center" prop="powerLevel" width="80px" />-->
           <el-table-column label="通断" align="center" prop="switchStatus" width="80px">
