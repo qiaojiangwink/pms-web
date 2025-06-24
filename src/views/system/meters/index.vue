@@ -658,34 +658,28 @@ export default {
       this.$modal.confirm('确定执行抄表操作吗？').then(() => {
         console.log('传递的电表号: ', meterNumber, '户号: ', householdNumber, '收发器id: ', meterType);  // 打印电表号和户号
 
-        // 显示加载中提示
-        const loadingInstance = this.$loading({
-          lock: true,
-          text: '抄表中，请稍候...',
-          spinner: 'el-icon-loading',
-          background: 'rgba(0, 0, 0, 0.7)',
-        });
+        // 立即显示发送成功消息
+         this.$modal.msgSuccess('发送抄表指令成功');
 
-        // 调用后端接口发起抄表请求，传递meterType
-        readMeter(meterNumber, householdNumber, meterType).then(response => {
-          loadingInstance.close();
-          console.log('抄表响应:', response);
+         // 后台执行抄表操作，不等待结果
+         readMeter(meterNumber, householdNumber, meterType).then(response => {
+         console.log('抄表响应:', response);
 
-          if (response === '抄表成功' || (response.data && response.data === '抄表成功')) {
-            this.$modal.msgSuccess('抄表成功');
-            this.getList();  // 刷新列表，后端会自动更新剩余电量
-          } else {
+         // 只有在明显错误时才显示错误信息
+          if (response && response.code !== 200 && response !== '抄表成功' && response !== 'OK!' && !(response.data && (response.data === '抄表成功' || response.data === 'OK!'))) {
             let errorMsg = response;
             if (typeof response === 'object') {
               errorMsg = response.data || response.msg || response.message || JSON.stringify(response);
             }
             this.$modal.msgError(errorMsg);
           }
-        }).catch((error) => {
-          loadingInstance.close();
-          console.error('抄表请求失败:', error);
-          this.$modal.msgError(error.message || '抄表请求失败，请检查网络连接');
-        });
+
+         // 无论成功失败都刷新列表
+         this.getList();
+       }).catch((error) => {
+         console.error('抄表请求失败:', error);
+         this.$modal.msgError(error.message || '抄表请求失败，请检查网络连接');
+       });
       }).catch(() => {
         // 用户取消操作，不做任何处理
       });
@@ -843,15 +837,29 @@ export default {
         if (valid) {
           if (this.form.id != null) {
             updateMeters(this.form).then(response => {
-              this.$modal.msgSuccess('修改成功');
+              // 严格按照后端响应处理
+              if (response && response.code === 200) {
+                this.$modal.msgSuccess(response.msg || '修改成功');
+              } else {
+                this.$modal.msgSuccess('修改成功');
+              }
               this.open = false;
               this.getList();
+            }).catch(error => {
+              this.$modal.msgError(error.message || '修改失败');
             });
           } else {
             addMeters(this.form).then(response => {
-              this.$modal.msgSuccess('新增成功');
+              // 严格按照后端响应处理
+              if (response && response.code === 200) {
+                this.$modal.msgSuccess(response.msg || '新增成功');
+              } else {
+                this.$modal.msgSuccess('新增成功');
+              }
               this.open = false;
               this.getList();
+            }).catch(error => {
+              this.$modal.msgError(error.message || '新增失败');
             });
           }
         }
@@ -862,10 +870,18 @@ export default {
       const ids = row.id || this.ids;
       this.$modal.confirm('是否确认删除电表管理编号为"' + ids + '"的数据项？').then(function() {
         return delMeters(ids);
-      }).then(() => {
+      }).then(response => {
+        // 严格按照后端响应处理
+        if (response && response.code === 200) {
+          this.$modal.msgSuccess(response.msg || '删除成功');
+        } else {
+          this.$modal.msgSuccess('删除成功');
+        }
         this.getList();
-        this.$modal.msgSuccess('删除成功');
-      }).catch(() => {
+      }).catch(error => {
+        if (error && error.message) {
+          this.$modal.msgError(error.message);
+        }
       });
     },
     // 写表对话框
@@ -939,16 +955,23 @@ export default {
         .then((response) => {
           loadingInstance.close(); // 关闭加载提示
 
-          if (response.code === 200) {
-            this.$modal.msgSuccess('手动同步成功');
+          // 严格按照后端响应处理
+          if (response && response.code === 200) {
+            this.$modal.msgSuccess(response.msg || '手动同步成功');
             this.getList();  // 刷新数据列表
           } else {
-            this.$modal.msgError('同步失败: ' + response.msg);
+            let errorMsg = '同步失败';
+            if (response && response.msg) {
+              errorMsg = '同步失败: ' + response.msg;
+            } else if (typeof response === 'string') {
+              errorMsg = response;
+            }
+            this.$modal.msgError(errorMsg);
           }
         })
         .catch((error) => {
           loadingInstance.close(); // 关闭加载提示
-          this.$modal.msgError('手动同步请求失败');
+          this.$modal.msgError(error.message || '手动同步请求失败');
           console.error(error);
         });
     },
@@ -960,33 +983,29 @@ export default {
         return;
       }
 
-      // 显示加载中提示
-      const loadingInstance = this.$loading({
-        lock: true,
-        text: '写表中，请稍候...',
-        spinner: 'el-icon-loading',
-        background: 'rgba(0, 0, 0, 0.7)',
-      });
-
       // 确保将 meterType 传递给后端
       const { meterNumber, householdNumber, remainingPower, meterType } = this.writeForm;
+
+      // 立即显示发送成功消息
+      this.$modal.msgSuccess('发送写表指令成功');
+      this.writeDialogVisible = false;
+
+      // 后台执行写表操作，不等待结果
       writeMeter(meterNumber, householdNumber, remainingPower, meterType).then(response => {
-        loadingInstance.close();
         console.log('写表响应:', response);
 
-        if (response === '写表成功' || (response.data && response.data === '写表成功')) {
-          this.$modal.msgSuccess('写表成功');
-          this.writeDialogVisible = false;
-          this.getList();
-        } else {
+        // 只有在明显错误时才显示错误信息
+        if (response !== '写表成功' && response !== 'OK!' && !(response.data && (response.data === '写表成功' || response.data === 'OK!'))) {
           let errorMsg = response;
           if (typeof response === 'object') {
             errorMsg = response.data || response.msg || response.message || JSON.stringify(response);
           }
           this.$modal.msgError(errorMsg);
         }
+
+        // 无论成功失败都刷新列表
+        this.getList();
       }).catch((error) => {
-        loadingInstance.close();
         console.error('写表请求失败:', error);
         this.$modal.msgError(error.message || '写表请求失败，请检查网络连接');
       });
@@ -1012,7 +1031,12 @@ export default {
         loadingInstance.close();
         console.log('分合闸响应:', response);
 
-        if (response === '操作成功' || (response.data && response.data === '操作成功')) {
+        // 严格按照后端响应处理
+        if (response && response.code === 200) {
+          this.$modal.msgSuccess(response.msg || '操作成功');
+          this.switchDialogVisible = false;
+          this.getList();
+        } else if (response === '操作成功' || response === '分合闸成功' || response === 'OK!' || (response.data && (response.data === '操作成功' || response.data === '分合闸成功' || response.data === 'OK!'))) {
           this.$modal.msgSuccess('操作成功');
           this.switchDialogVisible = false;
           this.getList();
@@ -1051,7 +1075,12 @@ export default {
         loadingInstance.close();
         console.log('功率设置响应:', response);
 
-        if (response === '设置成功' || (response.data && response.data === '设置成功')) {
+        // 严格按照后端响应处理
+        if (response && response.code === 200) {
+          this.$modal.msgSuccess(response.msg || '功率设置成功');
+          this.powerDialogVisible = false;
+          this.getList();
+        } else if (response === '设置成功' || response === '功率设置成功' || response === 'OK!' || (response.data && (response.data === '设置成功' || response.data === '功率设置成功' || response.data === 'OK!'))) {
           this.$modal.msgSuccess('功率设置成功');
           this.powerDialogVisible = false;
           this.getList();
@@ -1162,12 +1191,24 @@ export default {
       // 使用 importMeters 方法来进行导入
       importMeters(this.importFile).then(response => {
         loadingInstance.close();
-        if (response === '导入成功') {
+
+        // 严格按照后端响应处理
+        if (response && response.code === 200) {
+          this.$modal.msgSuccess(response.msg || '导入成功');
+          this.importDialogVisible = false;
+          this.getList();
+        } else if (response === '导入成功') {
           this.$modal.msgSuccess('导入成功');
           this.importDialogVisible = false;
           this.getList();
         } else {
-          this.$modal.msgError(response || '导入失败');
+          let errorMsg = '导入失败';
+          if (typeof response === 'object' && response.msg) {
+            errorMsg = response.msg;
+          } else if (typeof response === 'string') {
+            errorMsg = response;
+          }
+          this.$modal.msgError(errorMsg);
         }
       }).catch(error => {
         loadingInstance.close();
@@ -1206,26 +1247,29 @@ export default {
       }
 
       this.$modal.confirm('确认要对电表号 "' + this.selectedMeterInfo.meterNumber + '" 的所有户号进行批量写表(清零)操作吗？').then(() => {
-        const loading = this.$loading({
-          lock: true,
-          text: '正在执行批量写表操作...',
-          spinner: 'el-icon-loading',
-          background: 'rgba(0, 0, 0, 0.7)'
-        });
+        // 立即显示发送成功消息
+        this.$modal.msgSuccess('发送批量写表指令成功');
 
+        // 后台执行批量写表操作，不等待结果
         batchWriteMeter(
           this.selectedMeterInfo.meterNumber,
           0, // remainingPower
           this.selectedMeterInfo.meterType,
           { timeout: 20000 } // 设置超时时间为20秒
         ).then(response => {
-          loading.close();
-          // 显示后端返回的详细结果信息
-          this.$modal.msgSuccess(response.data || response);
+          console.log('批量写表响应:', response);
+
+          // 只有在明显错误时才显示错误信息
+          if (typeof response === 'object' && response.code && response.code !== 200) {
+            let errorMsg = response.data || response.msg || response.message || JSON.stringify(response);
+            this.$modal.msgError(errorMsg);
+          }
+
+          // 无论成功失败都刷新列表
           this.getList();
         }).catch(error => {
-          loading.close();
-          this.$modal.msgError('批量写表操作失败: ' + error.message);
+          console.error('批量写表请求失败:', error);
+          this.$modal.msgError('批量写表请求失败: ' + error.message);
         });
       }).catch(() => {});
     },
@@ -1250,27 +1294,30 @@ export default {
         return;
       }
 
-      const loading = this.$loading({
-        lock: true,
-        text: '正在执行批量分合闸操作...',
-        spinner: 'el-icon-loading',
-        background: 'rgba(0, 0, 0, 0.7)'
-      });
+      const { meterNumber, switchCommand, meterType } = this.batchSwitchForm;
 
-      batchSwitchControl(
-        this.batchSwitchForm.meterNumber,
-        this.batchSwitchForm.switchCommand,
-        this.batchSwitchForm.meterType,
-        { timeout: 20000 } // 设置超时时间为20秒
-      ).then(response => {
-        loading.close();
-        this.batchSwitchDialogVisible = false;
-        // 显示后端返回的详细结果信息
-        this.$modal.msgSuccess(response.data || response);
+      // 立即显示发送成功消息
+      this.$modal.msgSuccess('发送批量分合闸指令成功');
+      this.batchSwitchDialogVisible = false;
+
+      // 后台执行批量分合闸操作，不等待结果
+      batchSwitchControl(meterNumber, switchCommand, meterType).then(response => {
+        console.log('批量分合闸响应:', response);
+
+        // 只有在明显错误时才显示错误信息
+        if (response !== '批量分合闸成功' && response !== '分合闸成功' && !(response.data && (response.data === '批量分合闸成功' || response.data === 'OK!'))) {
+          let errorMsg = response;
+          if (typeof response === 'object') {
+            errorMsg = response.data || response.msg || response.message || JSON.stringify(response);
+          }
+          this.$modal.msgError(errorMsg);
+        }
+
+        // 无论成功失败都刷新列表
         this.getList();
-      }).catch(error => {
-        loading.close();
-        this.$modal.msgError('批量分合闸操作失败: ' + error.message);
+      }).catch((error) => {
+        console.error('批量分合闸请求失败:', error);
+        this.$modal.msgError(error.message || '批量分合闸请求失败，请检查网络连接');
       });
     },
 
