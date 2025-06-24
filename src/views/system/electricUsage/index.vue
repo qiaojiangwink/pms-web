@@ -137,9 +137,9 @@
           </template>
           <el-table-column type="selection" width="55" align="center" />
           <el-table-column label="序号" type="index" width="50" align="center" />
-          <el-table-column label="门牌号" align="center" prop="address" width="120" />
-          <el-table-column label="电表类型" align="center" prop="meterType" width="120" />
-          <el-table-column label="户号" align="center" prop="householdNumber" width="100" />
+          <el-table-column label="门牌号" align="center" prop="address" width="180" />
+          <el-table-column label="电表类型" align="center" prop="meterType" width="150" />
+          <el-table-column label="户号" align="center" prop="householdNumber" width="80" />
           <el-table-column label="记录日期" align="center" prop="recordDate" width="120" />
           <el-table-column label="前日剩余" align="center" prop="previousRemaining" width="100">
             <template slot-scope="scope">
