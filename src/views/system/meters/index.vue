@@ -217,22 +217,31 @@
         <JTable v-loading="loading" :data="metersList" @selection-change="handleSelectionChange">
           <el-table-column type="selection" width="55" align="center" />
           <el-table-column label="id" align="center" prop="id" v-if="false" />
-          <el-table-column label="电表号" align="center" prop="meterNumber" />
           <el-table-column label="收发器id" align="center" prop="meterType" width="150px" />
+          <el-table-column label="电表号" align="center" prop="meterNumber" />
           <el-table-column label="门牌号" align="center" prop="address" width="180px" />
           <el-table-column label="户号" align="center" prop="householdNumber" width="80px" />
-          <el-table-column label="购电量" align="center" prop="totalPowerUsage" width="80px" />
+<!--          <el-table-column label="购电量" align="center" prop="totalPowerUsage" width="80px" />-->
           <el-table-column label="剩余电量" align="center" prop="remainingPower" width="80px" />
-          <el-table-column label="总购电量" align="center" prop="rechargePower" width="80px" />
-          <el-table-column label="余电总量" align="center" prop="initialValue" width="80px" />
-          <el-table-column label="最近抄表时间" align="center" prop="lastReadingTime" width="135">
+<!--          <el-table-column label="总购电量" align="center" prop="rechargePower" width="80px" />-->
+<!--          <el-table-column label="余电总量" align="center" prop="initialValue" width="80px" />-->
+          <el-table-column label="最近通讯时间" align="center" prop="lastReadingTime" width="135">
             <template slot-scope="scope">
               <span>{{ new Date(scope.row.lastReadingTime).toLocaleString() }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="状态" align="center" prop="status" />
-          <el-table-column label="类别" align="center" prop="category" />
-          <el-table-column label="变比" align="center" prop="notes" />
+          <el-table-column label="通讯类型" align="center" prop="status" />
+          <el-table-column label="最近自动抄表时间" align="center" prop="category" />
+<!--          <el-table-column label="变比" align="center" prop="notes" />-->
+<!--          <el-table-column label="功率" align="center" prop="powerLevel" width="80px" />-->
+          <el-table-column label="通断" align="center" prop="switchStatus" width="80px">
+            <template slot-scope="scope">
+              <span v-if="scope.row.switchStatus === 'on'" style="color: green;">通</span>
+              <span v-else-if="scope.row.switchStatus === 'off'" style="color: red;">断</span>
+              <span v-else>{{ scope.row.switchStatus }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="类型" align="center" prop="meterCategory" width="100px" />
           <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="150">
             <template slot-scope="scope">
               <el-button
@@ -323,26 +332,59 @@
         <el-form-item label="户号" prop="householdNumber">
           <el-input v-model="form.householdNumber" placeholder="请输入户号" />
         </el-form-item>
-        <el-form-item label="购电量" prop="totalPowerUsage">
-          <el-input v-model="form.totalPowerUsage" placeholder="请输入购电量" />
-        </el-form-item>
+<!--        <el-form-item label="购电量" prop="totalPowerUsage">-->
+<!--          <el-input v-model="form.totalPowerUsage" placeholder="请输入购电量" />-->
+<!--        </el-form-item>-->
         <el-form-item label="剩余电量" prop="remainingPower">
           <el-input v-model="form.remainingPower" placeholder="请输入剩余电量" />
         </el-form-item>
-        <el-form-item label="总购电量" prop="rechargePower">
-          <el-input v-model="form.rechargePower" placeholder="请输入总购电量" />
-        </el-form-item>
-        <el-form-item label="余电总量" prop="initialValue">
-          <el-input v-model="form.initialValue" placeholder="请输入余电总量" />
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-input v-model="form.status" placeholder="请输入状态" />
-        </el-form-item>
-        <el-form-item label="类别" prop="category">
-          <el-input v-model="form.category" placeholder="请输入类别" />
-        </el-form-item>
+<!--        <el-form-item label="总购电量" prop="rechargePower">-->
+<!--          <el-input v-model="form.rechargePower" placeholder="请输入总购电量" />-->
+<!--        </el-form-item>-->
+<!--        <el-form-item label="余电总量" prop="initialValue">-->
+<!--          <el-input v-model="form.initialValue" placeholder="请输入余电总量" />-->
+<!--        </el-form-item>-->
+<!--        <el-form-item label="状态">-->
+<!--          <el-input v-model="form.status" placeholder="请输入状态" />-->
+<!--        </el-form-item>-->
+<!--        <el-form-item label="类别" prop="category">-->
+<!--          <el-input v-model="form.category" placeholder="请输入类别" />-->
+<!--        </el-form-item>-->
         <el-form-item label="变比" prop="notes">
-          <el-input v-model="form.notes" placeholder="请输入变比" />
+          <el-select v-model="form.notes" placeholder="请选择变比">
+            <el-option
+              v-for="dict in ratioOptions"
+              :key="dict.dictValue"
+              :label="dict.dictLabel"
+              :value="dict.dictValue"
+            ></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="功率" prop="powerLevel">
+          <el-select v-model="form.powerLevel" placeholder="请选择功率等级">
+            <el-option
+              v-for="dict in powerLevelOptions"
+              :key="dict.dictValue"
+              :label="dict.dictLabel"
+              :value="dict.dictValue"
+            ></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="通断" prop="switchStatus">
+          <el-select v-model="form.switchStatus" placeholder="请选择通断状态">
+            <el-option label="通" value="on"></el-option>
+            <el-option label="断" value="off"></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="类型" prop="meterCategory">
+          <el-select v-model="form.meterCategory" placeholder="请选择电表类型" :loading="dictLoading">
+            <el-option
+              v-for="dict in electricTypeOptions"
+              :key="dict.dictValue"
+              :label="dict.dictLabel"
+              :value="dict.dictValue"
+            ></el-option>
+          </el-select>
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -407,10 +449,10 @@
         <el-form-item label="功率设置" prop="powerSetting">
           <el-select v-model="powerForm.powerSetting" placeholder="请选择">
             <el-option
-              v-for="item in powerOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value">
+              v-for="dict in powerLevelOptions"
+              :key="dict.dictValue"
+              :label="dict.dictLabel"
+              :value="dict.dictValue">
             </el-option>
           </el-select>
         </el-form-item>
@@ -532,6 +574,9 @@ export default {
         notes: null,
         address: null,        // 新增表单字段
         initialValue: null,    // 新增表单字段
+        powerLevel: null,     // 功率等级
+        switchStatus: null,   // 通断状态
+        meterCategory: null,  // 电表类型
       },
       // 表单校验
       rules: {},
@@ -553,8 +598,12 @@ export default {
         householdNumber: null,
         powerSetting: null,
       },
-      powerOptions: [], // 新增功率选项数组
       selectedId: null, // 新增选中行ID跟踪字段
+      // 字典相关
+      electricTypeOptions: [], // 电表类型字典选项
+      powerLevelOptions: [], // 功率等级字典选项
+      ratioOptions: [], // 变比字典选项
+      dictLoading: false, // 字典加载状态
       // 批量操作相关
       selectedMeterInfo: {
         meterNumber: null,
@@ -571,28 +620,12 @@ export default {
   },
   created() {
     this.getList();
-    this.generatePowerOptions(); // 初始化时生成功率选项
+      this.loadElectricTypeDict(); // 加载电表类型字典
+      this.loadPowerLevelDict(); // 加载功率等级字典
+      this.loadRatioDict(); // 加载变比字典
   },
   methods: {
-    generatePowerOptions() {
-      const options = [];
-      for (let power = 300; power <= 8800; power += 50) {
-        let value = (power - 300) / 50 + 1;
-        let valueStr;
-        if (value < 10) {
-          valueStr = '0' + value;
-        } else if (value < 100) {
-          valueStr = '' + value;
-        } else {
-          valueStr = '' + value; // 对于三位数，直接转换为字符串
-        }
-        options.push({
-          label: power + 'W',
-          value: valueStr
-        });
-      }
-      this.powerOptions = options;
-    },
+
     /** 处理抄表按钮的点击 */
     handleMeterReading(row) {
       let meterNumber;
@@ -762,14 +795,14 @@ export default {
         this.selectedMeterNumber = selectedMeter.meterNumber;  // 保存电表号
         this.selectedHouseholdNumber = selectedMeter.householdNumber;  // 保存户号
         this.selectedMeterType = selectedMeter.meterType;  // 保存收发器id
-        
+
         // 检查所有选中的电表是否具有相同的电表号和收发器ID
         const firstMeter = selection[0];
-        const allSameMeterInfo = selection.every(meter => 
-          meter.meterNumber === firstMeter.meterNumber && 
+        const allSameMeterInfo = selection.every(meter =>
+          meter.meterNumber === firstMeter.meterNumber &&
           meter.meterType === firstMeter.meterType
         );
-        
+
         if (allSameMeterInfo) {
           // 如果选中的电表都是相同电表号和收发器ID，启用批量操作
           this.selectedMeterInfo.meterNumber = firstMeter.meterNumber;
@@ -779,7 +812,7 @@ export default {
           this.selectedMeterInfo.meterNumber = null;
           this.selectedMeterInfo.meterType = null;
         }
-        
+
         console.log('选中的电表号: ', this.selectedMeterNumber, '选中的户号: ', this.selectedHouseholdNumber, '选中的收发器id: ', this.selectedMeterType);
         console.log('批量操作信息: ', this.selectedMeterInfo);
       } else {
@@ -1164,14 +1197,14 @@ export default {
     handleElectricUsage() {
       this.$router.push('/system/electric-usage');
     },
-    
+
     // 批量写表(清零)
     handleBatchWriteMeter() {
       if (!this.selectedMeterInfo.meterNumber || !this.selectedMeterInfo.meterType) {
         this.$modal.msgError('请先选择相同电表号和收发器ID的电表');
         return;
       }
-      
+
       this.$modal.confirm('确认要对电表号 "' + this.selectedMeterInfo.meterNumber + '" 的所有户号进行批量写表(清零)操作吗？').then(() => {
         const loading = this.$loading({
           lock: true,
@@ -1179,7 +1212,7 @@ export default {
           spinner: 'el-icon-loading',
           background: 'rgba(0, 0, 0, 0.7)'
         });
-        
+
         batchWriteMeter(
           this.selectedMeterInfo.meterNumber,
           0, // remainingPower
@@ -1195,34 +1228,34 @@ export default {
         });
       }).catch(() => {});
     },
-    
+
     // 批量分合闸
     handleBatchSwitchControl() {
       if (!this.selectedMeterInfo.meterNumber || !this.selectedMeterInfo.meterType) {
         this.$modal.msgError('请先选择相同电表号和收发器ID的电表');
         return;
       }
-      
+
       this.batchSwitchForm.meterNumber = this.selectedMeterInfo.meterNumber;
       this.batchSwitchForm.meterType = this.selectedMeterInfo.meterType;
       this.batchSwitchForm.switchCommand = null;
       this.batchSwitchDialogVisible = true;
     },
-    
+
     // 提交批量分合闸表单
     submitBatchSwitchForm() {
       if (!this.batchSwitchForm.switchCommand) {
         this.$modal.msgError('请选择控制命令');
         return;
       }
-      
+
       const loading = this.$loading({
         lock: true,
         text: '正在执行批量分合闸操作...',
         spinner: 'el-icon-loading',
         background: 'rgba(0, 0, 0, 0.7)'
       });
-      
+
       batchSwitchControl(
         this.batchSwitchForm.meterNumber,
         this.batchSwitchForm.switchCommand,
@@ -1238,13 +1271,13 @@ export default {
         this.$modal.msgError('批量分合闸操作失败: ' + error.message);
       });
     },
-    
+
     // 取消批量分合闸对话框
     cancelBatchSwitchDialog() {
       this.batchSwitchDialogVisible = false;
       this.resetBatchSwitchForm();
     },
-    
+
     // 重置批量分合闸表单
     resetBatchSwitchForm() {
       this.batchSwitchForm = {
@@ -1252,6 +1285,34 @@ export default {
         meterType: null,
         switchCommand: null,
       };
+    },
+
+    // 加载电表类型字典
+    loadElectricTypeDict() {
+      this.dictLoading = true;
+      this.getDicts('electric').then(response => {
+        this.electricTypeOptions = response.data;
+        this.dictLoading = false;
+      }).catch(error => {
+        console.error('加载电表类型字典失败:', error);
+        this.dictLoading = false;
+      });
+    },
+    // 加载功率等级字典
+    loadPowerLevelDict() {
+      this.getDicts('electric_power_level').then(response => {
+        this.powerLevelOptions = response.data;
+      }).catch(error => {
+        console.error('加载功率等级字典失败:', error);
+      });
+    },
+    // 加载变比字典
+    loadRatioDict() {
+      this.getDicts('electric_ratio').then(response => {
+        this.ratioOptions = response.data;
+      }).catch(error => {
+        console.error('加载变比字典失败:', error);
+      });
     }
   },
 };
