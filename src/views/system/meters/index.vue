@@ -620,9 +620,9 @@ export default {
   },
   created() {
     this.getList();
-      this.loadElectricTypeDict(); // 加载电表类型字典
-      this.loadPowerLevelDict(); // 加载功率等级字典
-      this.loadRatioDict(); // 加载变比字典
+    this.loadElectricTypeDict(); // 加载电表类型字典
+    this.loadPowerLevelDict(); // 加载功率等级字典
+    this.loadRatioDict(); // 加载变比字典
   },
   methods: {
 
@@ -1216,7 +1216,8 @@ export default {
         batchWriteMeter(
           this.selectedMeterInfo.meterNumber,
           0, // remainingPower
-          this.selectedMeterInfo.meterType
+          this.selectedMeterInfo.meterType,
+          { timeout: 20000 } // 设置超时时间为20秒
         ).then(response => {
           loading.close();
           // 显示后端返回的详细结果信息
@@ -1259,7 +1260,8 @@ export default {
       batchSwitchControl(
         this.batchSwitchForm.meterNumber,
         this.batchSwitchForm.switchCommand,
-        this.batchSwitchForm.meterType
+        this.batchSwitchForm.meterType,
+        { timeout: 20000 } // 设置超时时间为20秒
       ).then(response => {
         loading.close();
         this.batchSwitchDialogVisible = false;

@@ -272,7 +272,7 @@ export default {
       // 查询参数
       queryParams: {
         currentPage: 1,
-        pageSize: 10,
+        pageSize: 50,
         sfqid: null,
         txfs: null,
         cbh: null,
