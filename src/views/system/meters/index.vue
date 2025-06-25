@@ -47,6 +47,20 @@
               />
             </el-form-item>
           </el-col>
+          <el-col :span="3">
+            <el-form-item label="通断状态" prop="switchStatus">
+              <el-select
+                v-model="queryParams.switchStatus"
+                placeholder="请选择通断状态"
+                clearable
+                size="small"
+                @change="handleQuery"
+              >
+                <el-option label="通" value="on" />
+                <el-option label="断" value="off" />
+              </el-select>
+            </el-form-item>
+          </el-col>
           <el-col :span="6">
             <el-form-item label="最近通讯时间" prop="lastReadingTime">
               <el-date-picker
@@ -556,6 +570,7 @@ export default {
         status: null,
         category: null,
         notes: null,
+        switchStatus: null,   // 通断状态过滤
       },
       // 分页选项
       pageSizes: [50, 200, 500],
@@ -1304,13 +1319,24 @@ export default {
       batchSwitchControl(meterNumber, switchCommand, meterType).then(response => {
         console.log('批量分合闸响应:', response);
 
-        // 只有在明显错误时才显示错误信息
-        if (response !== '批量分合闸成功' && response !== '分合闸成功' && !(response.data && (response.data === '批量分合闸成功' || response.data === 'OK!'))) {
+        // 处理批量分合闸响应
+        if (response === '批量分合闸成功' || response === '分合闸成功' || response === 'OK!' || (response.data && (response.data === '批量分合闸成功' || response.data === '分合闸成功' || response.data === 'OK!'))) {
+          // 标准成功响应，不显示额外信息
+        } else if (typeof response === 'string' && response.length > 0 && !response.includes('错误') && !response.includes('失败') && !response.includes('异常')) {
+          // 显示具体的操作结果信息（绿色框）
+          this.$modal.msgSuccess(response);
+        } else if (typeof response === 'object' && response.data && typeof response.data === 'string' && response.data.length > 0 && !response.data.includes('错误') && !response.data.includes('失败') && !response.data.includes('异常')) {
+          // 显示具体的操作结果信息（绿色框）
+          this.$modal.msgSuccess(response.data);
+        } else {
+          // 只有明确的错误信息才显示红色框
           let errorMsg = response;
           if (typeof response === 'object') {
             errorMsg = response.data || response.msg || response.message || JSON.stringify(response);
           }
-          this.$modal.msgError(errorMsg);
+          if (errorMsg && (errorMsg.includes('错误') || errorMsg.includes('失败') || errorMsg.includes('异常'))) {
+            this.$modal.msgError(errorMsg);
+          }
         }
 
         // 无论成功失败都刷新列表
