@@ -61,6 +61,25 @@
               </el-select>
             </el-form-item>
           </el-col>
+          <el-col :span="3">
+            <el-form-item label="电表类别" prop="meterCategory">
+              <el-select
+                v-model="queryParams.meterCategory"
+                placeholder="请选择电表类别"
+                clearable
+                size="small"
+                @change="handleQuery"
+                :loading="dictLoading"
+              >
+                <el-option
+                  v-for="dict in electricTypeOptions"
+                  :key="dict.dictValue"
+                  :label="dict.dictLabel"
+                  :value="dict.dictValue"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
           <el-col :span="6">
             <el-form-item label="最近通讯时间" prop="lastReadingTime">
               <el-date-picker
@@ -569,8 +588,9 @@ export default {
         lastReadingTime: null,
         status: null,
         category: null,
-        notes: null,
-        switchStatus: null,   // 通断状态过滤
+        meterCategory: null,  // 电表类别
+        switchStatus: null,   // 通断状态
+        notes: null
       },
       // 分页选项
       pageSizes: [50, 200, 500],
@@ -789,6 +809,8 @@ export default {
       sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
       this.queryParams.lastReadingTime = [sixMonthsAgo, now];
       this.queryParams.meterType = null; // 重置电表类型
+      this.queryParams.meterCategory = null; // 重置电表类别
+      this.queryParams.switchStatus = null; // 重置通断状态
       this.queryParams.queryType = 'exact'; // 重置查询类型
       this.handleQuery();
     },

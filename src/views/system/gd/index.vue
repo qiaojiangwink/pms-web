@@ -111,24 +111,32 @@
               <span>{{ parseTime(scope.row.gdsj, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="剩余电量" align="center" prop="sydl" />
+<!--          <el-table-column label="剩余电量" align="center" prop="sydl" />-->
           <el-table-column label="购电量" align="center" prop="gdl" />
-          <el-table-column label="总供电量" align="center" prop="zgdl" />
-          <el-table-column label="余电总量" align="center" prop="ydzl" />
-          <el-table-column label="状态" align="center" prop="status" />
-          <el-table-column label="前购电时间" align="center" prop="qgdl" width="180">
+<!--          <el-table-column label="总供电量" align="center" prop="zgdl" />-->
+<!--          <el-table-column label="余电总量" align="center" prop="ydzl" />-->
+<!--          <el-table-column label="状态" align="center" prop="status" />-->
+<!--          <el-table-column label="前购电时间" align="center" prop="qgdl" width="180">-->
+<!--            <template slot-scope="scope">-->
+<!--              <span>{{ parseTime(scope.row.qgdl, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>-->
+<!--            </template>-->
+<!--          </el-table-column>-->
+<!--          <el-table-column label="电价" align="center" prop="dj" />-->
+<!--          <el-table-column label="ske" align="center" prop="ske" />-->
+<!--          <el-table-column label="ssk" align="center" prop="ssk" />-->
+<!--          <el-table-column label="change1" align="center" prop="change1" />-->
+<!--          <el-table-column label="joueno" align="center" prop="joueno" width="180px" />-->
+<!--          <el-table-column label="idserial" align="center" prop="idserial"  width="120px" />-->
+<!--          <el-table-column label="支付方式" align="center" prop="paytype" />-->
+<!--          <el-table-column label="recno" align="center" prop="recNo" />-->
+          <el-table-column label="写电状态" align="center" prop="xfStatus" width="100px">
             <template slot-scope="scope">
-              <span>{{ parseTime(scope.row.qgdl, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
+              <el-tag v-if="scope.row.xfStatus === '成功'" type="success">成功</el-tag>
+              <el-tag v-else-if="scope.row.xfStatus === '失败'" type="danger">失败</el-tag>
+              <el-tag v-else-if="scope.row.xfStatus === '未写电'" type="info">未写电</el-tag>
+              <span v-else>{{ scope.row.xfStatus }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="电价" align="center" prop="dj" />
-          <el-table-column label="ske" align="center" prop="ske" />
-          <el-table-column label="ssk" align="center" prop="ssk" />
-          <el-table-column label="change1" align="center" prop="change1" />
-          <el-table-column label="joueno" align="center" prop="joueno" width="180px" />
-          <el-table-column label="idserial" align="center" prop="idserial"  width="120px" />
-          <el-table-column label="支付方式" align="center" prop="paytype" />
-          <el-table-column label="recno" align="center" prop="recNo" />
           <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right">
             <template slot-scope="scope">
               <el-button
@@ -270,6 +278,15 @@
               <el-input v-model="form.recNo" placeholder="请输入recno" />
             </el-form-item>
           </el-col>
+          <el-col :span="8">
+            <el-form-item label="写电状态" prop="xfStatus">
+              <el-select v-model="form.xfStatus" placeholder="请选择写电状态">
+                <el-option label="成功" value="成功" />
+                <el-option label="失败" value="失败" />
+                <el-option label="未写电" value="未写电" />
+              </el-select>
+            </el-form-item>
+          </el-col>
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -329,7 +346,8 @@ export default {
         joueno: null,
         idserial: null,
         paytype: null,
-        recNo: null
+        recNo: null,
+        xfStatus: null
       },
       // 表单参数
       form: {},
@@ -379,7 +397,8 @@ export default {
         joueno: null,
         idserial: null,
         paytype: null,
-        recNo: null
+        recNo: null,
+        xfStatus: null
       };
       this.resetForm("form");
     },
