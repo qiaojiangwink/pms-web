@@ -219,6 +219,17 @@
               同步sbinfo数据
             </el-button>
 
+            <el-button
+              type="info"
+              plain
+              icon="el-icon-refresh"
+              size="mini"
+              @click="handleSyncMeterCategory"
+              v-hasPermi="['system:meters:sync']"
+            >
+              类型同步
+            </el-button>
+
             <!-- 批量操作按钮 -->
             <el-button
               type="primary"
@@ -554,7 +565,8 @@ import {
   importMeters,
   batchWriteMeter,
   batchSwitchControl,
-  syncSbinfo
+  syncSbinfo,
+  syncMeterCategory
 } from '@/api/system/meters';
 import MeterTypeSelector from '@/components/MeterTypeSelector';
 export default {
@@ -1432,6 +1444,22 @@ export default {
         }).catch(error => {
           console.error('同步sbinfo数据失败:', error);
           this.$modal.msgError('同步失败：' + (error.message || '网络错误'));
+        });
+      }).catch(() => {
+        // 用户取消操作
+      });
+    },
+
+    /** 同步电表类型 */
+    handleSyncMeterCategory() {
+      this.$modal.confirm('确定要同步电表类型吗？此操作将通过address匹配usrinfo表的mph字段，获取jb字段来更新meter_category。').then(() => {
+        syncMeterCategory().then(response => {
+          this.$modal.msgSuccess('类型同步请求已发送，数据正在后台同步中');
+          // 同步完成后刷新列表
+          this.getList();
+        }).catch(error => {
+          console.error('同步电表类型失败:', error);
+          this.$modal.msgError('类型同步失败：' + (error.message || '网络错误'));
         });
       }).catch(() => {
         // 用户取消操作

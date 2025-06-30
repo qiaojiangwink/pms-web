@@ -144,3 +144,11 @@ export function syncSbinfo() {
     method: 'post'
   });
 }
+
+// 同步电表类型
+export function syncMeterCategory() {
+  return request({
+    url: '/system/meters/syncMeterCategory',
+    method: 'post'
+  });
+}
