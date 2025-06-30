@@ -3,100 +3,105 @@
     <div class="Jcommon-layout-center">
       <el-row class="Jcommon-search-box" :gutter="16">
         <el-form :model="queryParams" ref="queryForm" v-show="showSearch">
-          <!-- 使用 Cascader 级联选择器 -->
-          <el-col :span="4">
-            <el-form-item label="电表类型" prop="meterType">
-              <MeterTypeSelector
-                v-model="queryParams.meterType"
-                placeholder="请选择电表类型"
-                size="small"
-                @change="handleMeterTypeChange"
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :span="3">
-            <el-form-item label="电表号" prop="meterNumber">
-              <el-input
-                v-model="queryParams.meterNumber"
-                placeholder="请输入电表号"
-                clearable
-                size="small"
-                @keyup.enter.native="handleQuery"
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :span="3">
-            <el-form-item label="户号" prop="householdNumber">
-              <el-input
-                v-model="queryParams.householdNumber"
-                placeholder="请输入户号"
-                clearable
-                size="small"
-                @keyup.enter.native="handleQuery"
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :span="4">
-            <el-form-item label="门牌号" prop="address">
-              <el-input
-                v-model="queryParams.address"
-                placeholder="请输入门牌号"
-                clearable
-                size="small"
-                @keyup.enter.native="handleQuery"
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :span="3">
-            <el-form-item label="通断状态" prop="switchStatus">
-              <el-select
-                v-model="queryParams.switchStatus"
-                placeholder="请选择通断状态"
-                clearable
-                size="small"
-                @change="handleQuery"
-              >
-                <el-option label="通" value="on" />
-                <el-option label="断" value="off" />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="3">
-            <el-form-item label="电表类别" prop="meterCategory">
-              <el-select
-                v-model="queryParams.meterCategory"
-                placeholder="请选择电表类别"
-                clearable
-                size="small"
-                @change="handleQuery"
-                :loading="dictLoading"
-              >
-                <el-option
-                  v-for="dict in electricTypeOptions"
-                  :key="dict.dictValue"
-                  :label="dict.dictLabel"
-                  :value="dict.dictValue"
-                ></el-option>
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="最近通讯时间" prop="lastReadingTime">
-              <el-date-picker
-                v-model="queryParams.lastReadingTime"
-                type="daterange"
-                size="small"
-                placeholder="选择时间范围"
-                @change="handleQuery"
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :span="4">
-            <el-form-item>
-              <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-              <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
-            </el-form-item>
-          </el-col>
+          <!-- 第一排查询条件 -->
+          <el-row :gutter="16">
+            <el-col :span="4">
+              <el-form-item label="收发器号" prop="meterType">
+                <MeterTypeSelector
+                  v-model="queryParams.meterType"
+                  placeholder="请选择电表类型"
+                  size="small"
+                  @change="handleMeterTypeChange"
+                />
+              </el-form-item>
+            </el-col>
+            <el-col :span="4">
+              <el-form-item label="电表号" prop="meterNumber">
+                <el-input
+                  v-model="queryParams.meterNumber"
+                  placeholder="请输入电表号"
+                  clearable
+                  size="small"
+                  @keyup.enter.native="handleQuery"
+                />
+              </el-form-item>
+            </el-col>
+            <el-col :span="4">
+              <el-form-item label="户号" prop="householdNumber">
+                <el-input
+                  v-model="queryParams.householdNumber"
+                  placeholder="请输入户号"
+                  clearable
+                  size="small"
+                  @keyup.enter.native="handleQuery"
+                />
+              </el-form-item>
+            </el-col>
+            <el-col :span="4">
+              <el-form-item label="门牌号" prop="address">
+                <el-input
+                  v-model="queryParams.address"
+                  placeholder="请输入门牌号"
+                  clearable
+                  size="small"
+                  @keyup.enter.native="handleQuery"
+                />
+              </el-form-item>
+            </el-col>
+            <el-col :span="4">
+              <el-form-item label="通断状态" prop="switchStatus">
+                <el-select
+                  v-model="queryParams.switchStatus"
+                  placeholder="请选择通断状态"
+                  clearable
+                  size="small"
+                  @change="handleQuery"
+                >
+                  <el-option label="通" value="on" />
+                  <el-option label="断" value="off" />
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="4">
+              <el-form-item label="电表类型" prop="meterCategory">
+                <el-select
+                  v-model="queryParams.meterCategory"
+                  placeholder="请选择电表类型"
+                  clearable
+                  size="small"
+                  @change="handleQuery"
+                  :loading="dictLoading"
+                >
+                  <el-option
+                    v-for="dict in electricTypeOptions"
+                    :key="dict.dictValue"
+                    :label="dict.dictLabel"
+                    :value="dict.dictValue"
+                  ></el-option>
+                </el-select>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <!-- 第二排查询条件 -->
+          <el-row :gutter="16">
+            <el-col :span="8">
+              <el-form-item label="最近通讯时间" prop="lastReadingTime">
+                <el-date-picker
+                  v-model="queryParams.lastReadingTime"
+                  type="daterange"
+                  size="small"
+                  placeholder="选择时间范围"
+                  @change="handleQuery"
+                />
+              </el-form-item>
+            </el-col>
+            <el-col :span="6">
+              <el-form-item>
+                <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+                <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+              </el-form-item>
+            </el-col>
+          </el-row>
         </el-form>
       </el-row>
       <div class="Jcommon-layout-main Jflex-main">
@@ -203,6 +208,17 @@
               手动同步
             </el-button>
 
+            <el-button
+              type="success"
+              plain
+              icon="el-icon-download"
+              size="mini"
+              @click="handleSyncSbinfo"
+              v-hasPermi="['system:meters:sync']"
+            >
+              同步sbinfo数据
+            </el-button>
+
             <!-- 批量操作按钮 -->
             <el-button
               type="primary"
@@ -251,22 +267,22 @@
           <el-table-column type="selection" width="55" align="center" />
           <el-table-column label="id" align="center" prop="id" v-if="false" />
           <el-table-column label="收发器id" align="center" prop="meterType" width="160px" />
-          <el-table-column label="电表号" align="center" prop="meterNumber" width="150px" />
-          <el-table-column label="门牌号" align="center" prop="address" />
+          <el-table-column label="电表号" align="center" prop="meterNumber" width="100px" />
+          <el-table-column label="门牌号" align="center" prop="address"/>
           <el-table-column label="户号" align="center" prop="householdNumber" width="80px" />
 <!--          <el-table-column label="购电量" align="center" prop="totalPowerUsage" width="80px" />-->
           <el-table-column label="剩余电量" align="center" prop="remainingPower" width="80px" />
 <!--          <el-table-column label="总购电量" align="center" prop="rechargePower" width="80px" />-->
 <!--          <el-table-column label="余电总量" align="center" prop="initialValue" width="80px" />-->
-          <el-table-column label="最近通讯时间" align="center" prop="lastReadingTime" width="150">
+          <el-table-column label="最近通讯时间" align="center" prop="lastReadingTime" width="130">
             <template slot-scope="scope">
               <span>{{ new Date(scope.row.lastReadingTime).toLocaleString() }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="通讯类型" align="center" prop="status" width="120px"/>
-          <el-table-column label="最近自动抄表时间" align="center" prop="category" width="180px"/>
+          <el-table-column label="通讯类型" align="center" prop="status" width="100px"/>
+          <el-table-column label="最近自动抄表时间" align="center" prop="category" width="150px"/>
 <!--          <el-table-column label="变比" align="center" prop="notes" />-->
-<!--          <el-table-column label="功率" align="center" prop="powerLevel" width="80px" />-->
+          <el-table-column label="功率" align="center" prop="powerLevel" width="80px" />
           <el-table-column label="通断" align="center" prop="switchStatus" width="80px">
             <template slot-scope="scope">
               <span v-if="scope.row.switchStatus === 'on'" style="color: green;">通</span>
@@ -537,7 +553,8 @@ import {
   downloadTemplate,
   importMeters,
   batchWriteMeter,
-  batchSwitchControl
+  batchSwitchControl,
+  syncSbinfo
 } from '@/api/system/meters';
 import MeterTypeSelector from '@/components/MeterTypeSelector';
 export default {
@@ -750,17 +767,12 @@ export default {
       };
       this.resetForm('form');
     },
+    // 处理电表类型选择变化
     handleMeterTypeChange(value, queryType) {
-      console.log('选中的值:', value, '查询类型:', queryType);
-
-      // 直接使用选中的值
-      this.queryParams.meterType = value;
-
-      // 可以根据queryType进行不同的处理
-      // queryType: 'fuzzy' 表示父类模糊查询，'exact' 表示子类精准查询
-      this.queryParams.queryType = queryType;
-
-      console.log('当前 meterType:', this.queryParams.meterType, '查询类型:', this.queryParams.queryType);
+      // 设置查询类型：父类使用模糊查询，子类使用精确查询
+      this.queryParams.queryType = queryType || 'exact';
+      // 自动执行查询
+      this.handleQuery();
     },
 
     // 查询电表管理列表
@@ -1409,6 +1421,20 @@ export default {
         this.ratioOptions = response.data;
       }).catch(error => {
         console.error('加载变比字典失败:', error);
+      });
+    },
+
+    /** 同步sbinfo数据 */
+    handleSyncSbinfo() {
+      this.$modal.confirm('确定要同步sbinfo表数据到electric_meters表吗？此操作将从远程数据库192.168.41.252获取数据并更新本地数据库。').then(() => {
+        syncSbinfo().then(response => {
+          this.$modal.msgSuccess('同步请求已发送，数据正在后台同步中');
+        }).catch(error => {
+          console.error('同步sbinfo数据失败:', error);
+          this.$modal.msgError('同步失败：' + (error.message || '网络错误'));
+        });
+      }).catch(() => {
+        // 用户取消操作
       });
     }
   },

@@ -136,3 +136,11 @@ export function importMeters(file) {
     responseType: 'text'  // 因为后端返回的是文本
   });
 }
+
+// 同步sbinfo数据
+export function syncSbinfo() {
+  return request({
+    url: '/system/meters/syncSbinfo',
+    method: 'post'
+  });
+}
