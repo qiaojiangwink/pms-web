@@ -98,6 +98,7 @@
             </el-table-column>
 
             <el-table-column label="限电度数" align="center" prop="powerThreshold" />
+            <el-table-column label="执行时间" align="center" prop="executionTime" />
   				  <el-table-column label="备注1" align="center" prop="remark1" />
   				  <el-table-column label="备注2" align="center" prop="remark2" />
 			      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -156,6 +157,15 @@
         </el-form-item>
         <el-form-item label="限电度数" prop="powerThreshold">
           <el-input v-model="form.powerThreshold" placeholder="请输入限电度数" />
+        </el-form-item>
+        <el-form-item label="执行时间" prop="executionTime">
+          <el-time-picker
+            v-model="form.executionTime"
+            format="HH:mm"
+            value-format="HH:mm"
+            placeholder="请选择执行时间"
+            style="width: 100%"
+          />
         </el-form-item>
         <el-form-item label="备注1" prop="remark1">
           <el-input v-model="form.remark1" placeholder="请输入备注1" />
@@ -249,6 +259,7 @@ export default {
         autoSwitchEnabled: 0,  // 默认关闭
         jobStatus: 0,  // 默认关闭
         powerThreshold: null,
+        executionTime: null,  // 执行时间
         remark1: null,
         remark2: null
       };
