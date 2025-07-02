@@ -291,7 +291,7 @@
             </template>
           </el-table-column>
           <el-table-column label="通讯类型" align="center" prop="status" width="100px"/>
-          <el-table-column label="最近自动抄表时间" align="center" prop="category" width="150px"/>
+<!--          <el-table-column label="最近自动抄表时间" align="center" prop="category" width="150px"/>-->
 <!--          <el-table-column label="变比" align="center" prop="notes" />-->
           <el-table-column label="功率" align="center" prop="powerLevel" width="80px" />
           <el-table-column label="通断" align="center" prop="switchStatus" width="80px">
@@ -301,7 +301,7 @@
               <span v-else>{{ scope.row.switchStatus }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="类型" align="center" prop="meterCategory" width="100px" />
+<!--          <el-table-column label="类型" align="center" prop="meterCategory" width="100px" />-->
           <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="150">
             <template slot-scope="scope">
               <el-button
@@ -606,7 +606,7 @@ export default {
         meterType: null, // 电表类型
         queryType: 'exact', // 查询类型：fuzzy(模糊) 或 exact(精准)
         currentPage: 1,
-        pageSize: 50,
+        pageSize: 500,
         address: null,        // 新增查询字段
         initialValue: null,  // 新增查询字段
         meterNumber: null,

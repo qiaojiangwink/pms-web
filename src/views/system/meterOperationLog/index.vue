@@ -109,7 +109,7 @@
     <el-table ref="tables" v-loading="loading" :data="list" @selection-change="handleSelectionChange" :default-sort="defaultSort" @sort-change="handleSortChange">
       <el-table-column type="selection" width="55" align="center" />
 <!--      <el-table-column label="日志编号" align="center" prop="id" width="80" />-->
-      <el-table-column label="操作人员" align="center" prop="operator" width="100" :show-overflow-tooltip="true" />
+<!--      <el-table-column label="操作人员" align="center" prop="operator" width="100" :show-overflow-tooltip="true" />-->
       <el-table-column label="操作方法" align="center" prop="operationMethod" width="120">
         <template slot-scope="scope">
           <el-tag v-if="scope.row.operationMethod === '自动抄表分合'" type="primary">自动抄表分合</el-tag>
@@ -136,13 +136,13 @@
           <el-tag v-else type="info">{{ scope.row.operationResult }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="电表响应" align="center" prop="meterResponse" width="150" :show-overflow-tooltip="true" />
+<!--      <el-table-column label="电表响应" align="center" prop="meterResponse" width="150" :show-overflow-tooltip="true" />-->
       <el-table-column label="错误信息" align="center" prop="errorMessage" width="150" :show-overflow-tooltip="true" />
-      <el-table-column label="执行时间" align="center" prop="executionTime" width="100">
-        <template slot-scope="scope">
-          <span>{{ scope.row.executionTime }}ms</span>
-        </template>
-      </el-table-column>
+<!--      <el-table-column label="执行时间" align="center" prop="executionTime" width="100">-->
+<!--        <template slot-scope="scope">-->
+<!--          <span>{{ scope.row.executionTime }}ms</span>-->
+<!--        </template>-->
+<!--      </el-table-column>-->
 <!--      <el-table-column label="备注信息" align="center" prop="remarks" width="150" :show-overflow-tooltip="true" />-->
       <el-table-column label="操作时间" align="center" prop="operationTime" sortable="custom" :sort-orders="['descending', 'ascending']" width="160">
         <template slot-scope="scope">

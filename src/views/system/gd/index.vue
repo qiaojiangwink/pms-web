@@ -327,7 +327,7 @@ export default {
       // 查询参数
       queryParams: {
         currentPage: 1,
-        pageSize: 10,
+        pageSize: 100,
         mph: null,
         sfqid: null,
         dbh: null,
