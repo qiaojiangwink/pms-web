@@ -19,7 +19,7 @@
           size="small"
           style="width: 200px"
         >
-          <el-option label="自动抄表分合" value="自动抄表分合" />
+          <el-option label="自动抄表断闸" value="自动抄表断闸" />
           <el-option label="普通抄表" value="普通抄表" />
           <el-option label="写零不抄" value="写零不抄" />
           <el-option label="自动写表分合" value="自动写表分合" />
@@ -112,7 +112,7 @@
 <!--      <el-table-column label="操作人员" align="center" prop="operator" width="100" :show-overflow-tooltip="true" />-->
       <el-table-column label="操作方法" align="center" prop="operationMethod" width="120">
         <template slot-scope="scope">
-          <el-tag v-if="scope.row.operationMethod === '自动抄表分合'" type="primary">自动抄表分合</el-tag>
+          <el-tag v-if="scope.row.operationMethod === '自动抄表断闸'" type="primary">自动抄表断闸</el-tag>
           <el-tag v-else-if="scope.row.operationMethod === '普通抄表'" type="success">普通抄表</el-tag>
           <el-tag v-else-if="scope.row.operationMethod === '写零不抄'" type="info">写零不抄</el-tag>
           <el-tag v-else-if="scope.row.operationMethod === '自动写表分合'" type="warning">自动写表分合</el-tag>
