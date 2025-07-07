@@ -165,6 +165,18 @@
               >抄表
               </el-button>
             </el-col>
+            <el-col :span="1.5">
+              <el-button
+                type="success"
+                plain
+                icon="el-icon-reading"
+                size="mini"
+                :disabled="single"
+                @click="handleTransceiverReading"
+                v-hasPermi="['system:meters:read']"
+              >收发器抄表
+              </el-button>
+            </el-col>
             <el-button
               type="success"
               plain
@@ -566,7 +578,8 @@ import {
   batchWriteMeter,
   batchSwitchControl,
   syncSbinfo,
-  syncMeterCategory
+  syncMeterCategory,
+  readByTransceiver
 } from '@/api/system/meters';
 import MeterTypeSelector from '@/components/MeterTypeSelector';
 export default {
@@ -1460,6 +1473,33 @@ export default {
         }).catch(error => {
           console.error('同步电表类型失败:', error);
           this.$modal.msgError('类型同步失败：' + (error.message || '网络错误'));
+        });
+      }).catch(() => {
+        // 用户取消操作
+      });
+    },
+
+    /** 收发器抄表 */
+    handleTransceiverReading() {
+      if (!this.selectedMeterType) {
+        this.$modal.msgError('请先选择一条记录');
+        return;
+      }
+
+      this.$modal.confirm('确定要对收发器ID "' + this.selectedMeterType + '" 下的所有电表进行抄表吗？').then(() => {
+        // 立即显示指令已发送消息
+        this.$modal.msgSuccess('收发器抄表指令已发送，系统正在后台处理');
+
+        // 后台执行收发器抄表操作，不等待结果
+        readByTransceiver(this.selectedMeterType).then(response => {
+          console.log('收发器抄表响应:', response);
+          // 不显示任何响应消息，让后端慢慢处理
+        }).catch(error => {
+          console.error('收发器抄表请求失败:', error);
+          // 只在网络错误等明显问题时显示错误
+          if (error.message && error.message.includes('网络')) {
+            this.$modal.msgError('网络连接失败，请检查网络状态');
+          }
         });
       }).catch(() => {
         // 用户取消操作

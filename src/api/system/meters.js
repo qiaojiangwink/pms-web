@@ -152,3 +152,20 @@ export function syncMeterCategory() {
     method: 'post'
   });
 }
+
+// 收发器抄表
+export function readByTransceiver(meterType) {
+  return request({
+    url: '/system/meters/transceiverRead',
+    method: 'post',
+    params: { meterType }
+  });
+}
+
+// 根据电表类型获取电表号列表
+export function getMeterNumbersByMeterType(meterType) {
+  return request({
+    url: '/system/meters/meterNumbers/' + meterType,
+    method: 'get'
+  });
+}
