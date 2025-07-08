@@ -11,17 +11,27 @@
             </el-col>
             <el-col :span="4">
               <el-form-item label="收发器号" prop="sfqid">
-                <el-input v-model="queryParams.sfqid" placeholder="请输入收发器号" clearable size="small" @keyup.enter.native="handleQuery"/>
+                <MeterTypeSelector
+                  v-model="queryParams.sfqid"
+                  placeholder="请选择收发器号"
+                  size="small"
+                  @change="handleMeterTypeChange"
+                />
               </el-form-item>
             </el-col>
             <el-col :span="4">
-              <el-form-item label="电表号" prop="dbh">
-                <el-input v-model="queryParams.dbh" placeholder="请输入电表号" clearable size="small" @keyup.enter.native="handleQuery"/>
-              </el-form-item>
-            </el-col>
-            <el-col :span="4">
-              <el-form-item label="户号" prop="hh">
-                <el-input v-model="queryParams.hh" placeholder="请输入户号" clearable size="small" @keyup.enter.native="handleQuery"/>
+              <el-form-item label="写电状态" prop="xfStatus">
+                <el-select
+                  v-model="queryParams.xfStatus"
+                  placeholder="请选择写电状态"
+                  clearable
+                  size="small"
+                  @change="handleQuery"
+                >
+                  <el-option label="成功" value="成功" />
+                  <el-option label="失败" value="失败" />
+                  <el-option label="未写电" value="未写电" />
+                </el-select>
               </el-form-item>
             </el-col>
             <el-col :span="4">
@@ -299,9 +309,13 @@
 
 <script>
 import { listGd, getGd, delGd, addGd, updateGd, exportGd } from "@/api/system/gd";
+import MeterTypeSelector from '@/components/MeterTypeSelector';
 
 export default {
   name: "Gd",
+  components: {
+    MeterTypeSelector
+  },
   data() {
     return {
       // 遮罩层
@@ -330,8 +344,6 @@ export default {
         pageSize: 100,
         mph: null,
         sfqid: null,
-        dbh: null,
-        hh: null,
         gdsj: null,
         sydl: null,
         gdl: null,
@@ -381,8 +393,6 @@ export default {
         id: null,
         mph: null,
         sfqid: null,
-        dbh: null,
-        hh: null,
         gdsj: null,
         sydl: null,
         gdl: null,
@@ -401,6 +411,16 @@ export default {
         xfStatus: null
       };
       this.resetForm("form");
+    },
+    /** 电表类型变化处理 */
+    handleMeterTypeChange(value, queryType) {
+      // 根据查询类型设置查询参数
+      this.queryParams.sfqid = value;
+      // 父类精确查询，子类模糊查询
+      // queryType为fuzzy表示选中的是父类，但父类不能模糊查，所以改为exact
+      // queryType为exact表示选中的是子类，子类可以模糊查，所以改为fuzzy
+      this.queryParams.queryType = queryType === 'fuzzy' ? 'exact' : 'fuzzy';
+      this.handleQuery();
     },
     /** 搜索按钮操作 */
     handleQuery() {
