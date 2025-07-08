@@ -1,14 +1,13 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch" label-width="80px">
-      <el-form-item label="操作人员" prop="operator">
-        <el-input
-          v-model="queryParams.operator"
-          placeholder="请输入操作人员"
-          clearable
-          style="width: 200px;"
+      <el-form-item label="收发器号" prop="meterType">
+        <MeterTypeSelector
+          v-model="queryParams.meterType"
+          placeholder="请选择电表类型"
           size="small"
-          @keyup.enter.native="handleQuery"
+          style="width: 200px;"
+          @change="handleMeterTypeChange"
         />
       </el-form-item>
       <el-form-item label="操作方法" prop="operationMethod">
@@ -295,9 +294,13 @@ import {
   exportMeterOperationLog,
   getMeterOperationStats
 } from "@/api/system/meterOperationLog";
+import MeterTypeSelector from '@/components/MeterTypeSelector'
 
 export default {
   name: "MeterOperationLog",
+  components: {
+    MeterTypeSelector
+  },
   data() {
     return {
       // 遮罩层
@@ -330,7 +333,7 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 500,
-        operator: undefined,
+        meterType: undefined,
         operationMethod: undefined,
         operationResult: undefined
       },
@@ -418,6 +421,13 @@ export default {
         this.stats = response.data;
         this.statsOpen = true;
       });
+    },
+    /** 处理收发器号选择变化 */
+    handleMeterTypeChange(value, queryType) {
+      this.queryParams.meterType = value;
+      // 可以根据queryType来决定是精确查询还是模糊查询
+      // 这里可以添加额外的逻辑处理
+      this.handleQuery();
     }
   }
 };
