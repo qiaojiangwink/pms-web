@@ -109,7 +109,7 @@
       <el-table-column type="selection" width="55" align="center" />
 <!--      <el-table-column label="日志编号" align="center" prop="id" width="80" />-->
 <!--      <el-table-column label="操作人员" align="center" prop="operator" width="100" :show-overflow-tooltip="true" />-->
-      <el-table-column label="操作方法" align="center" prop="operationMethod" width="120">
+      <el-table-column label="操作方法" align="center" prop="operationMethod" width="130">
         <template slot-scope="scope">
           <el-tag v-if="scope.row.operationMethod === '自动抄表断闸'" type="primary">自动抄表断闸</el-tag>
           <el-tag v-else-if="scope.row.operationMethod === '普通抄表'" type="success">普通抄表</el-tag>
@@ -123,10 +123,10 @@
           <el-tag v-else type="info">{{ scope.row.operationMethod }}</el-tag>
         </template>
       </el-table-column>
-
+      <el-table-column label="电表类型" align="center" prop="meterType" width="100" :show-overflow-tooltip="true" />
       <el-table-column label="电表号" align="center" prop="meterNumber" width="120" :show-overflow-tooltip="true" />
       <el-table-column label="户号" align="center" prop="householdNumber" :show-overflow-tooltip="true" />
-      <el-table-column label="电表类型" align="center" prop="meterType" width="100" :show-overflow-tooltip="true" />
+
       <el-table-column label="操作详情" align="center" prop="operationDetails" width="250" :show-overflow-tooltip="true" />
       <el-table-column label="操作结果" align="center" prop="operationResult" width="80">
         <template slot-scope="scope">
