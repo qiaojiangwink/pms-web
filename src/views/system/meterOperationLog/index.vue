@@ -337,8 +337,6 @@ export default {
         operationMethod: undefined,
         operationResult: undefined
       },
-      // 总条数
-      total: 0
     };
   },
   created() {
