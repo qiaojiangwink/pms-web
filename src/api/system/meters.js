@@ -169,3 +169,19 @@ export function getMeterNumbersByMeterType(meterType) {
     method: 'get'
   });
 }
+
+export function batchWriteImport(data) {
+  return request({
+    url: '/system/meters/batchWriteImport',
+    method: 'post',
+    data,
+    headers: { 'Content-Type': 'multipart/form-data' }
+  });
+}
+export function downloadBatchWriteTemplate() {
+  return request({
+    url: '/system/meters/batchWriteTemplate',
+    method: 'get',
+    responseType: 'blob'
+  });
+}

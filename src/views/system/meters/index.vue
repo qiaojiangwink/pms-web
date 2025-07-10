@@ -281,6 +281,19 @@
               </el-button>
             </el-col>
 
+            <el-col :span="1.5">
+              <el-button
+                type="primary"
+                plain
+                icon="el-icon-upload"
+                size="mini"
+                @click="openBatchWriteImportDialog"
+                v-hasPermi="['system:meters:write']"
+              >
+                补助电（导入Excel）
+              </el-button>
+            </el-col>
+
 
           </el-row>
           <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
@@ -557,6 +570,42 @@
         <el-button @click="cancelBatchSwitchDialog">取 消</el-button>
       </div>
     </el-dialog>
+
+    <!-- 批量写表（导入Excel）对话框 -->
+    <el-dialog
+      title="批量写表（导入Excel）"
+      :visible.sync="batchWriteImportDialogVisible"
+      width="600px"
+      append-to-body
+    >
+      <el-form :model="batchWriteForm" label-width="100px">
+        <el-form-item label="照明剩余电量">
+          <el-input v-model="batchWriteForm.lighting" style="background:#fffbe6;border:1px solid #ffe58f;" />
+        </el-form-item>
+        <el-form-item label="插座剩余电量">
+          <el-input v-model="batchWriteForm.socket" style="background:#e6fffb;border:1px solid #87e8de;" />
+        </el-form-item>
+        <el-form-item label="通用剩余电量">
+          <el-input v-model="batchWriteForm.general" style="background:#f6ffed;border:1px solid #b7eb8f;" />
+        </el-form-item>
+        <el-form-item label="导入Excel">
+          <el-upload
+            :auto-upload="false"
+            :show-file-list="true"
+            :on-change="handleBatchWriteFileChange"
+            accept=".xlsx"
+          >
+            <el-button slot="trigger" type="primary">选择文件</el-button>
+            <div slot="tip" class="el-upload__tip">请上传模板格式的Excel文件</div>
+          </el-upload>
+          <el-button type="success" @click="downloadBatchWriteTemplate" icon="el-icon-download" plain size="mini">下载模板</el-button>
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="batchWriteImportDialogVisible = false">取 消</el-button>
+        <el-button type="primary" @click="submitBatchWriteImport">批量写表</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -579,7 +628,9 @@ import {
   batchSwitchControl,
   syncSbinfo,
   syncMeterCategory,
-  readByTransceiver
+  readByTransceiver,
+  downloadBatchWriteTemplate,
+  batchWriteImport
 } from '@/api/system/meters';
 import MeterTypeSelector from '@/components/MeterTypeSelector';
 export default {
@@ -691,6 +742,13 @@ export default {
         meterNumber: null,
         meterType: null,
         switchCommand: null,
+      },
+      batchWriteImportDialogVisible: false,
+      batchWriteForm: {
+        lighting: null,
+        socket: null,
+        general: null,
+        file: null,
       },
 
     };
@@ -1504,7 +1562,44 @@ export default {
       }).catch(() => {
         // 用户取消操作
       });
-    }
+    },
+    openBatchWriteImportDialog() {
+      this.batchWriteImportDialogVisible = true;
+    },
+    handleBatchWriteFileChange(file) {
+      this.batchWriteForm.file = file.raw;
+    },
+    downloadBatchWriteTemplate() {
+      downloadBatchWriteTemplate().then(response => {
+        const blob = response;
+        const link = document.createElement('a');
+        const url = window.URL.createObjectURL(blob);
+        link.href = url;
+        link.download = '批量写表模板.xlsx';
+        link.click();
+        window.URL.revokeObjectURL(url);
+      }).catch(error => {
+        this.$modal.msgError('下载模板失败: ' + error.message);
+      });
+    },
+    submitBatchWriteImport() {
+      if (!this.batchWriteForm.lighting || !this.batchWriteForm.socket || !this.batchWriteForm.general || !this.batchWriteForm.file) {
+        this.$modal.msgError('请填写所有剩余电量并上传Excel文件');
+        return;
+      }
+      const formData = new FormData();
+      formData.append('lighting', this.batchWriteForm.lighting);
+      formData.append('socket', this.batchWriteForm.socket);
+      formData.append('general', this.batchWriteForm.general);
+      formData.append('file', this.batchWriteForm.file);
+      batchWriteImport(formData).then(res => {
+        this.$modal.msgSuccess('批量写表任务已提交，后台正在处理');
+        this.batchWriteImportDialogVisible = false;
+        this.getList();
+      }).catch(err => {
+        this.$modal.msgError(err.message || '批量写表失败');
+      });
+    },
   },
 };
 </script>
@@ -1548,5 +1643,8 @@ export default {
 .el-upload__text em {
   color: #409EFF;
   font-style: normal;
+}
+.batch-write-form {
+  margin-bottom: 20px;
 }
 </style>
