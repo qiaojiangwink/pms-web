@@ -113,7 +113,7 @@
         <JTable v-loading="loading" :data="gdList" @selection-change="handleSelectionChange">
           <el-table-column type="selection" width="55" align="center" />
           <el-table-column label="门牌号" align="center" prop="mph" width="150px" />
-          <el-table-column label="收发器号" align="center" prop="sfqid" width="120px"/>
+<!--          <el-table-column label="收发器号" align="center" prop="sfqid" width="120px"/>-->
           <el-table-column label="电表号" align="center" prop="dbh" />
           <el-table-column label="户号" align="center" prop="hh" />
           <el-table-column label="购电时间" align="center" prop="gdsj" width="180">
@@ -123,6 +123,13 @@
           </el-table-column>
 <!--          <el-table-column label="剩余电量" align="center" prop="sydl" />-->
           <el-table-column label="购电量" align="center" prop="gdl" />
+          <el-table-column label="写前电量" align="center" prop="beforePower" />
+          <el-table-column label="写后电量" align="center" prop="afterPower" />
+          <el-table-column label="最后写电时间" align="center" prop="lastWriteTime" width="180">
+            <template slot-scope="scope">
+              <span>{{ parseTime(scope.row.lastWriteTime, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
+            </template>
+          </el-table-column>
 <!--          <el-table-column label="总供电量" align="center" prop="zgdl" />-->
 <!--          <el-table-column label="余电总量" align="center" prop="ydzl" />-->
 <!--          <el-table-column label="状态" align="center" prop="status" />-->
@@ -137,7 +144,7 @@
 <!--          <el-table-column label="change1" align="center" prop="change1" />-->
 <!--          <el-table-column label="joueno" align="center" prop="joueno" width="180px" />-->
 <!--          <el-table-column label="idserial" align="center" prop="idserial"  width="120px" />-->
-<!--          <el-table-column label="支付方式" align="center" prop="paytype" />-->
+          <el-table-column label="支付方式" align="center" prop="paytype" />
 <!--          <el-table-column label="recno" align="center" prop="recNo" />-->
           <el-table-column label="写电状态" align="center" prop="xfStatus" width="100px">
             <template slot-scope="scope">
@@ -359,7 +366,9 @@ export default {
         idserial: null,
         paytype: null,
         recNo: null,
-        xfStatus: null
+        xfStatus: null,
+        beforePower: null,
+        afterPower: null
       },
       // 表单参数
       form: {},
@@ -408,18 +417,16 @@ export default {
         idserial: null,
         paytype: null,
         recNo: null,
-        xfStatus: null
+        xfStatus: null,
+        beforePower: null,
+        afterPower: null
       };
-      this.resetForm("form");
+      this.resetForm('form');
     },
     /** 电表类型变化处理 */
     handleMeterTypeChange(value, queryType) {
-      // 根据查询类型设置查询参数
       this.queryParams.sfqid = value;
-      // 父类精确查询，子类模糊查询
-      // queryType为fuzzy表示选中的是父类，但父类不能模糊查，所以改为exact
-      // queryType为exact表示选中的是子类，子类可以模糊查，所以改为fuzzy
-      this.queryParams.queryType = queryType === 'fuzzy' ? 'exact' : 'fuzzy';
+      this.queryParams.queryType = queryType || 'exact';
       this.handleQuery();
     },
     /** 搜索按钮操作 */
@@ -429,44 +436,44 @@ export default {
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.resetForm("queryForm");
+      this.resetForm('queryForm');
       this.handleQuery();
     },
     // 多选框选中数据
     handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.id)
-      this.single = selection.length!==1
-      this.multiple = !selection.length
+      this.ids = selection.map(item => item.id);
+      this.single = selection.length!==1;
+      this.multiple = !selection.length;
     },
     /** 新增按钮操作 */
     handleAdd() {
       this.reset();
       this.open = true;
-      this.title = "添加购电日志";
+      this.title = '添加购电日志';
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset();
-      const id = row.id || this.ids
+      const id = row.id || this.ids;
       getGd(id).then(response => {
         this.form = response.data;
         this.open = true;
-        this.title = "修改购电日志";
+        this.title = '修改购电日志';
       });
     },
     /** 提交按钮 */
     submitForm() {
-      this.$refs["form"].validate(valid => {
+      this.$refs['form'].validate(valid => {
         if (valid) {
           if (this.form.id != null) {
-            updateGd(this.form).then(response => {
-              this.$modal.msgSuccess("修改成功");
+            updateGd(this.form).then(() => {
+              this.$modal.msgSuccess('修改成功');
               this.open = false;
               this.getList();
             });
           } else {
-            addGd(this.form).then(response => {
-              this.$modal.msgSuccess("新增成功");
+            addGd(this.form).then(() => {
+              this.$modal.msgSuccess('新增成功');
               this.open = false;
               this.getList();
             });
@@ -481,7 +488,7 @@ export default {
         return delGd(ids);
       }).then(() => {
         this.getList();
-        this.$modal.msgSuccess("删除成功");
+        this.$modal.msgSuccess('删除成功');
       }).catch(() => {});
     },
     /** 导出按钮操作 */
