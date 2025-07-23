@@ -248,7 +248,7 @@
               plain
               icon="el-icon-edit"
               size="mini"
-              :disabled="!selectedMeterInfo.meterNumber || !selectedMeterInfo.meterType"
+              :disabled="ids.length === 0"
               @click="handleBatchWriteMeter"
               v-hasPermi="['system:meters:write']"
             >
@@ -260,7 +260,7 @@
               plain
               icon="el-icon-switch-button"
               size="mini"
-              :disabled="!selectedMeterInfo.meterNumber || !selectedMeterInfo.meterType"
+              :disabled="ids.length === 0"
               @click="handleBatchSwitchControl"
               v-hasPermi="['system:meters:switch']"
             >
@@ -552,14 +552,8 @@
     <el-dialog title="批量电表分合闸控制" :visible.sync="batchSwitchDialogVisible" width="400px" append-to-body
                :close-on-click-modal="false">
       <el-form ref="batchSwitchForm" :model="batchSwitchForm" label-width="100px">
-        <el-form-item label="电表号">
-          <el-input v-model="batchSwitchForm.meterNumber" disabled />
-        </el-form-item>
-        <el-form-item label="收发器ID">
-          <el-input v-model="batchSwitchForm.meterType" disabled />
-        </el-form-item>
         <el-form-item label="控制命令" prop="switchCommand">
-          <el-select v-model="batchSwitchForm.switchCommand" placeholder="请选择">
+          <el-select v-model="batchSwitchForm.switchCommand" placeholder="请选择控制命令">
             <el-option label="分闸" value="10"></el-option>
             <el-option label="合闸" value="20"></el-option>
           </el-select>
@@ -626,6 +620,8 @@ import {
   importMeters,
   batchWriteMeter,
   batchSwitchControl,
+  multiWriteMeter,
+  multiSwitchControl,
   syncSbinfo,
   syncMeterCategory,
   readByTransceiver,
@@ -739,8 +735,6 @@ export default {
       },
       batchSwitchDialogVisible: false,
       batchSwitchForm: {
-        meterNumber: null,
-        meterType: null,
         switchCommand: null,
       },
       batchWriteImportDialogVisible: false,
@@ -1373,26 +1367,40 @@ export default {
 
     // 批量写表(清零)
     handleBatchWriteMeter() {
-      if (!this.selectedMeterInfo.meterNumber || !this.selectedMeterInfo.meterType) {
-        this.$modal.msgError('请先选择相同电表号和收发器ID的电表');
+      if (this.ids.length === 0) {
+        this.$modal.msgError('请先选择需要操作的电表');
         return;
       }
 
-      this.$modal.confirm('确认要对电表号 "' + this.selectedMeterInfo.meterNumber + '" 的所有户号进行批量写表(清零)操作吗？').then(() => {
+      // 获取选中的电表信息
+      const selectedMeters = this.metersList.filter(meter => this.ids.includes(meter.id));
+      
+      this.$modal.confirm(`确认要对选中的 ${selectedMeters.length} 个电表进行批量写表(清零)操作吗？`).then(() => {
         // 立即显示发送成功消息
         this.$modal.msgSuccess('发送批量写表指令成功');
 
-        // 后台执行批量写表操作，不等待结果
-        batchWriteMeter(
-          this.selectedMeterInfo.meterNumber,
-          0, // remainingPower
-          this.selectedMeterInfo.meterType,
-          { timeout: 20000 } // 设置超时时间为20秒
-        ).then(response => {
+        // 构造批量写表参数
+        const meterParams = selectedMeters.map(meter => ({
+          meterNumber: meter.meterNumber,
+          householdNumber: meter.householdNumber,
+          remainingPower: 0, // 清零操作
+          meterType: meter.meterType
+        }));
+
+        // 后台执行批量写表操作，使用新的多选API
+        multiWriteMeter(meterParams).then(response => {
           console.log('批量写表响应:', response);
 
-          // 只有在明显错误时才显示错误信息
-          if (typeof response === 'object' && response.code && response.code !== 200) {
+          // 处理响应结果
+          if (response && response.data) {
+            const result = response.data;
+            if (result.successCount > 0) {
+              this.$modal.msgSuccess(`批量写表完成：成功 ${result.successCount} 个，失败 ${result.failureCount} 个`);
+            }
+            if (result.failureCount > 0 && result.failureDetails) {
+              console.warn('写表失败详情:', result.failureDetails);
+            }
+          } else if (typeof response === 'object' && response.code && response.code !== 200) {
             let errorMsg = response.data || response.msg || response.message || JSON.stringify(response);
             this.$modal.msgError(errorMsg);
           }
@@ -1408,13 +1416,12 @@ export default {
 
     // 批量分合闸
     handleBatchSwitchControl() {
-      if (!this.selectedMeterInfo.meterNumber || !this.selectedMeterInfo.meterType) {
-        this.$modal.msgError('请先选择相同电表号和收发器ID的电表');
+      if (this.ids.length === 0) {
+        this.$modal.msgError('请先选择需要操作的电表');
         return;
       }
 
-      this.batchSwitchForm.meterNumber = this.selectedMeterInfo.meterNumber;
-      this.batchSwitchForm.meterType = this.selectedMeterInfo.meterType;
+      // 重置表单并显示对话框
       this.batchSwitchForm.switchCommand = null;
       this.batchSwitchDialogVisible = true;
     },
@@ -1426,18 +1433,35 @@ export default {
         return;
       }
 
-      const { meterNumber, switchCommand, meterType } = this.batchSwitchForm;
-
+      // 获取选中的电表信息
+      const selectedMeters = this.metersList.filter(meter => this.ids.includes(meter.id));
+      
       // 立即显示发送成功消息
       this.$modal.msgSuccess('发送批量分合闸指令成功');
       this.batchSwitchDialogVisible = false;
 
-      // 后台执行批量分合闸操作，不等待结果
-      batchSwitchControl(meterNumber, switchCommand, meterType).then(response => {
+      // 构造批量分合闸参数
+      const switchParams = selectedMeters.map(meter => ({
+        meterNumber: meter.meterNumber,
+        householdNumber: meter.householdNumber,
+        switchCommand: this.batchSwitchForm.switchCommand,
+        meterType: meter.meterType
+      }));
+
+      // 后台执行批量分合闸操作，使用新的多选API
+      multiSwitchControl(switchParams).then(response => {
         console.log('批量分合闸响应:', response);
 
-        // 处理批量分合闸响应
-        if (response === '批量分合闸成功' || response === '分合闸成功' || response === 'OK!' || (response.data && (response.data === '批量分合闸成功' || response.data === '分合闸成功' || response.data === 'OK!'))) {
+        // 处理响应结果
+        if (response && response.data) {
+          const result = response.data;
+          if (result.successCount > 0) {
+            this.$modal.msgSuccess(`批量分合闸完成：成功 ${result.successCount} 个，失败 ${result.failureCount} 个`);
+          }
+          if (result.failureCount > 0 && result.failureDetails) {
+            console.warn('分合闸失败详情:', result.failureDetails);
+          }
+        } else if (response === '批量分合闸成功' || response === '分合闸成功' || response === 'OK!' || (response.data && (response.data === '批量分合闸成功' || response.data === '分合闸成功' || response.data === 'OK!'))) {
           // 标准成功响应，不显示额外信息
         } else if (typeof response === 'string' && response.length > 0 && !response.includes('错误') && !response.includes('失败') && !response.includes('异常')) {
           // 显示具体的操作结果信息（绿色框）
@@ -1473,8 +1497,6 @@ export default {
     // 重置批量分合闸表单
     resetBatchSwitchForm() {
       this.batchSwitchForm = {
-        meterNumber: null,
-        meterType: null,
         switchCommand: null,
       };
     },

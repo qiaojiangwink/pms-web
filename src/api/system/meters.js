@@ -88,7 +88,25 @@ export function setPower(meterNumber, householdNumber, powerSetting, meterType) 
   })
 }
 
-// 批量写表
+// 多选批量写表
+export function multiWriteMeter(meterParams) {
+  return request({
+    url: '/system/meters/multiWrite',
+    method: 'post',
+    data: meterParams
+  })
+}
+
+// 多选批量分合闸
+export function multiSwitchControl(switchParams) {
+  return request({
+    url: '/system/meters/multiSwitch',
+    method: 'post',
+    data: switchParams
+  })
+}
+
+// 批量写表（旧版本，保持兼容性）
 export function batchWriteMeter(meterNumber, remainingPower, meterType) {
   return request({
     url: '/system/meters/batchWrite',
@@ -97,7 +115,7 @@ export function batchWriteMeter(meterNumber, remainingPower, meterType) {
   })
 }
 
-// 批量分合闸
+// 批量分合闸（旧版本，保持兼容性）
 export function batchSwitchControl(meterNumber, switchCommand, meterType) {
   return request({
     url: '/system/meters/batchSwitch',
