@@ -304,20 +304,31 @@
           <el-table-column label="id" align="center" prop="id" v-if="false" />
           <el-table-column label="收发器id" align="center" prop="meterType" width="160px" />
           <el-table-column label="电表号" align="center" prop="meterNumber" width="100px" />
-          <el-table-column label="门牌号" align="center" prop="address"/>
+          <el-table-column label="门牌号" align="center" prop="address" />
           <el-table-column label="户号" align="center" prop="householdNumber" width="80px" />
-<!--          <el-table-column label="购电量" align="center" prop="totalPowerUsage" width="80px" />-->
+          <!--          <el-table-column label="购电量" align="center" prop="totalPowerUsage" width="80px" />-->
           <el-table-column label="剩余电量" align="center" prop="remainingPower" width="80px" />
-<!--          <el-table-column label="总购电量" align="center" prop="rechargePower" width="80px" />-->
-<!--          <el-table-column label="余电总量" align="center" prop="initialValue" width="80px" />-->
+          <!--          <el-table-column label="总购电量" align="center" prop="rechargePower" width="80px" />-->
+          <!--          <el-table-column label="余电总量" align="center" prop="initialValue" width="80px" />-->
           <el-table-column label="最近通讯时间" align="center" prop="lastReadingTime" width="130">
+            <template slot="header">
+              <span>最近通讯时间</span>
+              <el-button
+                type="text"
+                size="mini"
+                @click="toggleSort"
+                :icon="getSortIcon()"
+                style="margin-left: 5px; padding: 0; color: #409EFF;"
+                :title="getSortTitle()"
+              ></el-button>
+            </template>
             <template slot-scope="scope">
               <span>{{ new Date(scope.row.lastReadingTime).toLocaleString() }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="通讯类型" align="center" prop="status" width="100px"/>
-<!--          <el-table-column label="最近自动抄表时间" align="center" prop="category" width="150px"/>-->
-<!--          <el-table-column label="变比" align="center" prop="notes" />-->
+          <el-table-column label="通讯类型" align="center" prop="status" width="100px" />
+          <!--          <el-table-column label="最近自动抄表时间" align="center" prop="category" width="150px"/>-->
+          <!--          <el-table-column label="变比" align="center" prop="notes" />-->
           <el-table-column label="功率" align="center" prop="powerLevel" width="80px" />
           <el-table-column label="通断" align="center" prop="switchStatus" width="80px">
             <template slot-scope="scope">
@@ -326,7 +337,7 @@
               <span v-else>{{ scope.row.switchStatus }}</span>
             </template>
           </el-table-column>
-<!--          <el-table-column label="类型" align="center" prop="meterCategory" width="100px" />-->
+          <!--          <el-table-column label="类型" align="center" prop="meterCategory" width="100px" />-->
           <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="150">
             <template slot-scope="scope">
               <el-button
@@ -335,21 +346,24 @@
                 icon="el-icon-edit"
                 @click="handleUpdate(scope.row)"
                 v-hasPermi="['system:meters:edit']"
-              >修改</el-button>
+              >修改
+              </el-button>
               <el-button
                 size="mini"
                 type="text"
                 icon="el-icon-delete"
                 @click="handleDelete(scope.row)"
                 v-hasPermi="['system:meters:remove']"
-              >删除</el-button>
+              >删除
+              </el-button>
               <el-button
                 size="mini"
                 type="text"
                 icon="el-icon-refresh"
                 @click="handleMeterReading(scope.row)"
                 v-hasPermi="['system:meters:read']"
-              >抄表</el-button>
+              >抄表
+              </el-button>
             </template>
           </el-table-column>
         </JTable>
@@ -429,12 +443,12 @@
 <!--        <el-form-item label="余电总量" prop="initialValue">-->
 <!--          <el-input v-model="form.initialValue" placeholder="请输入余电总量" />-->
 <!--        </el-form-item>-->
-<!--        <el-form-item label="状态">-->
-<!--          <el-input v-model="form.status" placeholder="请输入状态" />-->
-<!--        </el-form-item>-->
-<!--        <el-form-item label="类别" prop="category">-->
-<!--          <el-input v-model="form.category" placeholder="请输入类别" />-->
-<!--        </el-form-item>-->
+        <el-form-item label="状态">
+          <el-input v-model="form.status" placeholder="请输入状态" />
+        </el-form-item>
+        <el-form-item label="类别" prop="category">
+          <el-input v-model="form.category" placeholder="请输入类别" />
+        </el-form-item>
         <el-form-item label="变比" prop="notes">
           <el-select v-model="form.notes" placeholder="请选择变比">
             <el-option
@@ -592,7 +606,9 @@
             <el-button slot="trigger" type="primary">选择文件</el-button>
             <div slot="tip" class="el-upload__tip">请上传模板格式的Excel文件</div>
           </el-upload>
-          <el-button type="success" @click="downloadBatchWriteTemplate" icon="el-icon-download" plain size="mini">下载模板</el-button>
+          <el-button type="success" @click="downloadBatchWriteTemplate" icon="el-icon-download" plain size="mini">
+            下载模板
+          </el-button>
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -626,13 +642,14 @@ import {
   syncMeterCategory,
   readByTransceiver,
   downloadBatchWriteTemplate,
-  batchWriteImport
+  batchWriteImport,
 } from '@/api/system/meters';
 import MeterTypeSelector from '@/components/MeterTypeSelector';
+
 export default {
   name: 'Meters',
   components: {
-    MeterTypeSelector
+    MeterTypeSelector,
   },
   data() {
     return {
@@ -679,7 +696,9 @@ export default {
         category: null,
         meterCategory: null,  // 电表类别
         switchStatus: null,   // 通断状态
-        notes: null
+        notes: null,
+        sortField: 'lastReadingTime',  // 排序字段
+        sortOrder: null,  // 排序方向：desc(降序), asc(升序), null(默认)
       },
       // 分页选项
       pageSizes: [50, 200, 500],
@@ -731,7 +750,7 @@ export default {
       // 批量操作相关
       selectedMeterInfo: {
         meterNumber: null,
-        meterType: null
+        meterType: null,
       },
       batchSwitchDialogVisible: false,
       batchSwitchForm: {
@@ -788,13 +807,13 @@ export default {
         console.log('传递的电表号: ', meterNumber, '户号: ', householdNumber, '收发器id: ', meterType);  // 打印电表号和户号
 
         // 立即显示发送成功消息
-         this.$modal.msgSuccess('发送抄表指令成功');
+        this.$modal.msgSuccess('发送抄表指令成功');
 
-         // 后台执行抄表操作，不等待结果
-         readMeter(meterNumber, householdNumber, meterType).then(response => {
-         console.log('抄表响应:', response);
+        // 后台执行抄表操作，不等待结果
+        readMeter(meterNumber, householdNumber, meterType).then(response => {
+          console.log('抄表响应:', response);
 
-         // 只有在明显错误时才显示错误信息
+          // 只有在明显错误时才显示错误信息
           if (response && response.code !== 200 && response !== '抄表成功' && response !== 'OK!' && !(response.data && (response.data === '抄表成功' || response.data === 'OK!'))) {
             let errorMsg = response;
             if (typeof response === 'object') {
@@ -803,12 +822,12 @@ export default {
             this.$modal.msgError(errorMsg);
           }
 
-         // 无论成功失败都刷新列表
-         this.getList();
-       }).catch((error) => {
-         console.error('抄表请求失败:', error);
-         this.$modal.msgError(error.message || '抄表请求失败，请检查网络连接');
-       });
+          // 无论成功失败都刷新列表
+          this.getList();
+        }).catch((error) => {
+          console.error('抄表请求失败:', error);
+          this.$modal.msgError(error.message || '抄表请求失败，请检查网络连接');
+        });
       }).catch(() => {
         // 用户取消操作，不做任何处理
       });
@@ -841,8 +860,12 @@ export default {
         status: '0',
         category: null,
         notes: null,
+        address: null,        // 新增表单字段
+        initialValue: null,    // 新增表单字段
+        powerLevel: null,     // 功率等级
+        switchStatus: null,   // 通断状态
+        meterCategory: null,  // 电表类型
       };
-      this.resetForm('form');
     },
     // 处理电表类型选择变化
     handleMeterTypeChange(value, queryType) {
@@ -865,7 +888,7 @@ export default {
       if (this.queryParams.lastReadingTime && this.queryParams.lastReadingTime.length === 2) {
         this.queryParams.lastReadingTime = [
           new Date(this.queryParams.lastReadingTime[0]),
-          new Date(this.queryParams.lastReadingTime[1])
+          new Date(this.queryParams.lastReadingTime[1]),
         ];
       }
 
@@ -875,16 +898,16 @@ export default {
     // 格式化日期为符合DATETIME格式的字符串
     formatDate(date) {
       // 检查传入的date是否是有效的Date对象
-      if (Object.prototype.toString.call(date) !== "[object Date]" || isNaN(date)) {
+      if (Object.prototype.toString.call(date) !== '[object Date]' || isNaN(date)) {
         // 如果传入的是字符串或无效日期，则尝试将它转换为Date对象
         date = new Date(date);
       }
 
       // 确保转换后的date是有效的Date对象
-      if (Object.prototype.toString.call(date) === "[object Date]" && !isNaN(date)) {
+      if (Object.prototype.toString.call(date) === '[object Date]' && !isNaN(date)) {
         return date.toISOString().slice(0, 19).replace('T', ' ');  // 格式化为 'yyyy-MM-dd HH:mm:ss'
       } else {
-        console.error("Invalid date:", date);
+        console.error('Invalid date:', date);
         return null;  // 如果无法转换为有效日期，返回null
       }
     },
@@ -892,16 +915,63 @@ export default {
     /** 重置按钮操作 */
     resetQuery() {
       this.resetForm('queryForm');
-      // 重置查询条件时，默认最近半年
-      const now = new Date();
-      const sixMonthsAgo = new Date();
-      sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
-      this.queryParams.lastReadingTime = [sixMonthsAgo, now];
-      this.queryParams.meterType = null; // 重置电表类型
-      this.queryParams.meterCategory = null; // 重置电表类别
-      this.queryParams.switchStatus = null; // 重置通断状态
-      this.queryParams.queryType = 'exact'; // 重置查询类型
+      // 重置所有查询条件为空
+      this.queryParams = {
+        meterType: null,
+        queryType: 'exact',
+        currentPage: 1,
+        pageSize: 500,
+        address: null,
+        initialValue: null,
+        meterNumber: null,
+        householdNumber: null,
+        totalPowerUsage: null,
+        remainingPower: null,
+        rechargePower: null,
+        lastReadingTime: null,
+        status: null,
+        category: null,
+        meterCategory: null,
+        switchStatus: null,
+        notes: null,
+        sortField: 'lastReadingTime',
+        sortOrder: null,
+      };
       this.handleQuery();
+    },
+
+    /** 切换排序状态 */
+    toggleSort() {
+      if (this.queryParams.sortOrder === null) {
+        this.queryParams.sortOrder = 'desc';
+      } else if (this.queryParams.sortOrder === 'desc') {
+        this.queryParams.sortOrder = 'asc';
+      } else if (this.queryParams.sortOrder === 'asc') {
+        this.queryParams.sortOrder = null;
+      }
+      this.handleQuery();
+    },
+
+    /** 获取排序图标 */
+    getSortIcon() {
+      if (this.queryParams.sortOrder === 'desc') {
+        return 'el-icon-sort-down';
+      } else if (this.queryParams.sortOrder === 'asc') {
+        return 'el-icon-sort-up';
+      } else {
+        return 'el-icon-sort';
+      }
+    },
+
+    /** 获取排序提示文字 */
+    getSortTitle() {
+      if (this.queryParams.sortOrder === 'desc') {
+        return '当前：降序排列，点击切换为升序';
+      } else if (this.queryParams.sortOrder === 'asc') {
+        return '当前：升序排列，点击切换为默认';
+      } else {
+        return '当前：默认排列，点击切换为降序';
+      }
     },
     // 在handleSelectionChange方法中保存选中的电表号
     handleSelectionChange(selection) {
@@ -920,7 +990,7 @@ export default {
         const firstMeter = selection[0];
         const allSameMeterInfo = selection.every(meter =>
           meter.meterNumber === firstMeter.meterNumber &&
-          meter.meterType === firstMeter.meterType
+          meter.meterType === firstMeter.meterType,
         );
 
         if (allSameMeterInfo) {
@@ -1013,14 +1083,14 @@ export default {
     // 写表对话框
     handleWriteMeter() {
       if (!this.selectedId) {
-          this.$modal.msgError('请先选择电表');
-          return;
+        this.$modal.msgError('请先选择电表');
+        return;
       }
 
       const selectedMeter = this.metersList.find(item => item.id === this.selectedId);
       if (!selectedMeter) {
-          this.$modal.msgError('未找到选中的电表数据');
-          return;
+        this.$modal.msgError('未找到选中的电表数据');
+        return;
       }
 
       this.writeForm.meterNumber = selectedMeter.meterNumber;
@@ -1032,14 +1102,14 @@ export default {
     },
     handleSwitchControl() {
       if (!this.selectedId) {
-          this.$modal.msgError('请先选择电表');
-          return;
+        this.$modal.msgError('请先选择电表');
+        return;
       }
 
       const selectedMeter = this.metersList.find(item => item.id === this.selectedId);
       if (!selectedMeter) {
-          this.$modal.msgError('未找到选中的电表数据');
-          return;
+        this.$modal.msgError('未找到选中的电表数据');
+        return;
       }
 
       this.switchForm.meterNumber = selectedMeter.meterNumber;
@@ -1050,14 +1120,14 @@ export default {
     },
     handlePowerSetting() {
       if (!this.selectedId) {
-          this.$modal.msgError('请先选择电表');
-          return;
+        this.$modal.msgError('请先选择电表');
+        return;
       }
 
       const selectedMeter = this.metersList.find(item => item.id === this.selectedId);
       if (!selectedMeter) {
-          this.$modal.msgError('未找到选中的电表数据');
-          return;
+        this.$modal.msgError('未找到选中的电表数据');
+        return;
       }
 
       this.powerForm.meterNumber = selectedMeter.meterNumber;
@@ -1374,7 +1444,7 @@ export default {
 
       // 获取选中的电表信息
       const selectedMeters = this.metersList.filter(meter => this.ids.includes(meter.id));
-      
+
       this.$modal.confirm(`确认要对选中的 ${selectedMeters.length} 个电表进行批量写表(清零)操作吗？`).then(() => {
         // 立即显示发送成功消息
         this.$modal.msgSuccess('发送批量写表指令成功');
@@ -1384,7 +1454,7 @@ export default {
           meterNumber: meter.meterNumber,
           householdNumber: meter.householdNumber,
           remainingPower: 0, // 清零操作
-          meterType: meter.meterType
+          meterType: meter.meterType,
         }));
 
         // 后台执行批量写表操作，使用新的多选API
@@ -1411,7 +1481,8 @@ export default {
           console.error('批量写表请求失败:', error);
           this.$modal.msgError('批量写表请求失败: ' + error.message);
         });
-      }).catch(() => {});
+      }).catch(() => {
+      });
     },
 
     // 批量分合闸
@@ -1435,7 +1506,7 @@ export default {
 
       // 获取选中的电表信息
       const selectedMeters = this.metersList.filter(meter => this.ids.includes(meter.id));
-      
+
       // 立即显示发送成功消息
       this.$modal.msgSuccess('发送批量分合闸指令成功');
       this.batchSwitchDialogVisible = false;
@@ -1445,7 +1516,7 @@ export default {
         meterNumber: meter.meterNumber,
         householdNumber: meter.householdNumber,
         switchCommand: this.batchSwitchForm.switchCommand,
-        meterType: meter.meterType
+        meterType: meter.meterType,
       }));
 
       // 后台执行批量分合闸操作，使用新的多选API
@@ -1666,6 +1737,7 @@ export default {
   color: #409EFF;
   font-style: normal;
 }
+
 .batch-write-form {
   margin-bottom: 20px;
 }

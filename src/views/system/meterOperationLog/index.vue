@@ -20,13 +20,13 @@
         >
           <el-option label="自动抄表断闸" value="自动抄表断闸" />
           <el-option label="普通抄表" value="普通抄表" />
-          <el-option label="写零不抄" value="写零不抄" />
+          <el-option label="批量写零" value="批量写零" />
           <el-option label="自动写表分合" value="自动写表分合" />
           <el-option label="页面写表无分合" value="页面写表无分合" />
           <el-option label="分合闸控制" value="分合闸控制" />
           <el-option label="功率设置" value="功率设置" />
           <el-option label="批量写表" value="批量写表" />
-          <el-option label="批量分合闸" value="批量分合闸" />
+<!--          <el-option label="批量分合闸" value="批量分合闸" />-->
         </el-select>
       </el-form-item>
       <el-form-item label="操作结果" prop="operationResult">
@@ -113,13 +113,13 @@
         <template slot-scope="scope">
           <el-tag v-if="scope.row.operationMethod === '自动抄表断闸'" type="primary">自动抄表断闸</el-tag>
           <el-tag v-else-if="scope.row.operationMethod === '普通抄表'" type="success">普通抄表</el-tag>
-          <el-tag v-else-if="scope.row.operationMethod === '写零不抄'" type="info">写零不抄</el-tag>
+          <el-tag v-else-if="scope.row.operationMethod === '批量写零'" type="info">批量写零</el-tag>
           <el-tag v-else-if="scope.row.operationMethod === '自动写表分合'" type="warning">自动写表分合</el-tag>
           <el-tag v-else-if="scope.row.operationMethod === '页面写表无分合'" type="">页面写表无分合</el-tag>
           <el-tag v-else-if="scope.row.operationMethod === '分合闸控制'" type="danger">分合闸控制</el-tag>
           <el-tag v-else-if="scope.row.operationMethod === '功率设置'" type="primary">功率设置</el-tag>
           <el-tag v-else-if="scope.row.operationMethod === '批量写表'" type="success">批量写表</el-tag>
-          <el-tag v-else-if="scope.row.operationMethod === '批量分合闸'" type="warning">批量分合闸</el-tag>
+<!--          <el-tag v-else-if="scope.row.operationMethod === '批量分合闸'" type="warning">批量分合闸</el-tag>-->
           <el-tag v-else type="info">{{ scope.row.operationMethod }}</el-tag>
         </template>
       </el-table-column>
