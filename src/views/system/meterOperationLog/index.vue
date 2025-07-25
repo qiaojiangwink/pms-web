@@ -25,7 +25,7 @@
           <el-option label="页面写表无分合" value="页面写表无分合" />
           <el-option label="分合闸控制" value="分合闸控制" />
           <el-option label="功率设置" value="功率设置" />
-          <el-option label="批量写表" value="批量写表" />
+<!--          <el-option label="批量写表" value="批量写表" />-->
 <!--          <el-option label="批量分合闸" value="批量分合闸" />-->
         </el-select>
       </el-form-item>
@@ -118,7 +118,7 @@
           <el-tag v-else-if="scope.row.operationMethod === '页面写表无分合'" type="">页面写表无分合</el-tag>
           <el-tag v-else-if="scope.row.operationMethod === '分合闸控制'" type="danger">分合闸控制</el-tag>
           <el-tag v-else-if="scope.row.operationMethod === '功率设置'" type="primary">功率设置</el-tag>
-          <el-tag v-else-if="scope.row.operationMethod === '批量写表'" type="success">批量写表</el-tag>
+<!--          <el-tag v-else-if="scope.row.operationMethod === '批量写表'" type="success">批量写表</el-tag>-->
 <!--          <el-tag v-else-if="scope.row.operationMethod === '批量分合闸'" type="warning">批量分合闸</el-tag>-->
           <el-tag v-else type="info">{{ scope.row.operationMethod }}</el-tag>
         </template>

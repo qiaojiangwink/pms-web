@@ -587,13 +587,28 @@
       append-to-body
     >
       <el-form :model="batchWriteForm" label-width="100px">
-        <el-form-item label="照明剩余电量">
+        <el-form-item label="选择父类">
+          <el-select
+            v-model="batchWriteForm.selectedParentIds"
+            multiple
+            placeholder="请选择父类"
+            style="width: 100%"
+          >
+            <el-option
+              v-for="parent in parentMeterTypes"
+              :key="parent.id"
+              :label="parent.typeName"
+              :value="parent.id"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="照明补电">
           <el-input v-model="batchWriteForm.lighting" style="background:#fffbe6;border:1px solid #ffe58f;" />
         </el-form-item>
-        <el-form-item label="插座剩余电量">
+        <el-form-item label="插座补电">
           <el-input v-model="batchWriteForm.socket" style="background:#e6fffb;border:1px solid #87e8de;" />
         </el-form-item>
-        <el-form-item label="通用剩余电量">
+        <el-form-item label="单户表补电">
           <el-input v-model="batchWriteForm.general" style="background:#f6ffed;border:1px solid #b7eb8f;" />
         </el-form-item>
         <el-form-item label="导入Excel">
@@ -606,7 +621,14 @@
             <el-button slot="trigger" type="primary">选择文件</el-button>
             <div slot="tip" class="el-upload__tip">请上传模板格式的Excel文件</div>
           </el-upload>
-          <el-button type="success" @click="downloadBatchWriteTemplate" icon="el-icon-download" plain size="mini">
+          <el-button
+            type="success"
+            @click="downloadBatchWriteTemplate"
+            icon="el-icon-download"
+            plain
+            size="mini"
+            :disabled="!batchWriteForm.selectedParentIds || batchWriteForm.selectedParentIds.length === 0"
+          >
             下载模板
           </el-button>
         </el-form-item>
@@ -644,6 +666,7 @@ import {
   downloadBatchWriteTemplate,
   batchWriteImport,
 } from '@/api/system/meters';
+import { listMeterType } from '@/api/system/meterType';
 import MeterTypeSelector from '@/components/MeterTypeSelector';
 
 export default {
@@ -758,11 +781,13 @@ export default {
       },
       batchWriteImportDialogVisible: false,
       batchWriteForm: {
+        selectedParentIds: [],
         lighting: null,
         socket: null,
         general: null,
         file: null,
       },
+      parentMeterTypes: [], // 父类meter type列表
 
     };
   },
@@ -771,6 +796,7 @@ export default {
     this.loadElectricTypeDict(); // 加载电表类型字典
     this.loadPowerLevelDict(); // 加载功率等级字典
     this.loadRatioDict(); // 加载变比字典
+    this.loadParentMeterTypes(); // 加载父类meter type
   },
   methods: {
 
@@ -1432,7 +1458,7 @@ export default {
     },
     // 跳转到用电记录查询页面
     handleElectricUsage() {
-      this.$router.push('/system/electric-usage');
+      this.$router.push('/owner/electricUsage');
     },
 
     // 批量写表(清零)
@@ -1600,6 +1626,15 @@ export default {
       });
     },
 
+    // 加载父类meter type
+    loadParentMeterTypes() {
+      listMeterType({ parentId: null }).then(response => {
+        this.parentMeterTypes = response.rows.filter(item => !item.parentId || item.parentId === 0);
+      }).catch(error => {
+        console.error('加载父类meter type失败:', error);
+      });
+    },
+
     /** 同步sbinfo数据 */
     handleSyncSbinfo() {
       this.$modal.confirm('确定要同步sbinfo表数据到electric_meters表吗？此操作将从远程数据库192.168.41.252获取数据并更新本地数据库。').then(() => {
@@ -1658,21 +1693,75 @@ export default {
     },
     openBatchWriteImportDialog() {
       this.batchWriteImportDialogVisible = true;
+      // 重置表单
+      this.batchWriteForm = {
+        selectedParentIds: [],
+        lighting: null,
+        socket: null,
+        general: null,
+        file: null,
+      };
     },
     handleBatchWriteFileChange(file) {
       this.batchWriteForm.file = file.raw;
     },
     downloadBatchWriteTemplate() {
-      downloadBatchWriteTemplate().then(response => {
-        const blob = response;
+      if (!this.batchWriteForm.selectedParentIds || this.batchWriteForm.selectedParentIds.length === 0) {
+        this.$modal.msgError('请先选择父类');
+        return;
+      }
+
+      downloadBatchWriteTemplate(this.batchWriteForm.selectedParentIds).then(response => {
+        console.log('API响应:', response);
+        console.log('响应数据类型:', typeof response.data);
+        console.log('响应数据是否为Blob:', response.data instanceof Blob);
+        
+        const blob = response.data;
+        
+        // 验证blob是否有效
+        if (!blob || !(blob instanceof Blob)) {
+          console.error('无效的blob数据:', blob);
+          this.$modal.msgError('下载失败：服务器返回的数据格式不正确');
+          return;
+        }
+        
         const link = document.createElement('a');
         const url = window.URL.createObjectURL(blob);
         link.href = url;
-        link.download = '批量写表模板.xlsx';
+        
+        // 从响应头获取文件名，如果没有则使用默认名称
+        let filename = '补助电模板.xlsx';
+        try {
+          // 尝试从Content-Disposition头获取文件名
+          const contentDisposition = response.headers['content-disposition'];
+          console.log('Content-Disposition头:', contentDisposition);
+          
+          if (contentDisposition) {
+            // 支持RFC 5987格式的文件名 (filename*=UTF-8''encoded_filename)
+            const rfc5987Match = contentDisposition.match(/filename\*=UTF-8''(.+)/);
+            if (rfc5987Match && rfc5987Match[1]) {
+              filename = decodeURIComponent(rfc5987Match[1]);
+              console.log('从RFC 5987格式解析的文件名:', filename);
+            } else {
+              // 回退到标准格式
+              const filenameMatch = contentDisposition.match(/filename=(.+)/);
+              if (filenameMatch && filenameMatch[1]) {
+                filename = filenameMatch[1].replace(/"/g, ''); // 移除引号
+                console.log('从标准格式解析的文件名:', filename);
+              }
+            }
+          }
+        } catch (error) {
+          console.warn('无法获取动态文件名，使用默认名称:', error);
+        }
+        
+        console.log('最终使用的文件名:', filename);
+        link.download = filename;
         link.click();
         window.URL.revokeObjectURL(url);
       }).catch(error => {
-        this.$modal.msgError('下载模板失败: ' + error.message);
+        console.error('下载模板失败:', error);
+        this.$modal.msgError('下载模板失败: ' + (error.message || '网络错误'));
       });
     },
     submitBatchWriteImport() {

@@ -1,3 +1,5 @@
+import axios from 'axios'
+import { getToken } from '@/utils/auth'
 import request from '@/utils/request'
 
 // 查询电表管理列表
@@ -196,10 +198,22 @@ export function batchWriteImport(data) {
     headers: { 'Content-Type': 'multipart/form-data' }
   });
 }
-export function downloadBatchWriteTemplate() {
-  return request({
-    url: '/system/meters/batchWriteTemplate',
-    method: 'get',
-    responseType: 'blob'
+export function downloadBatchWriteTemplate(parentIds) {
+  // 直接使用axios避免响应拦截器的干扰
+  return axios({
+    url: process.env.VUE_APP_BASE_API + '/system/meters/batchWriteTemplate',
+    method: 'post',
+    data: parentIds,
+    responseType: 'blob',
+    headers: {
+      'Authorization': 'Bearer ' + getToken(),
+      'Content-Type': 'application/json;charset=utf-8'
+    }
+  }).then(response => {
+    // 返回完整的响应对象，包括响应头
+    return {
+      data: response.data,
+      headers: response.headers
+    };
   });
 }
