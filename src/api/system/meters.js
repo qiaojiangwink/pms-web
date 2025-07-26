@@ -217,3 +217,11 @@ export function downloadBatchWriteTemplate(parentIds) {
     };
   });
 }
+
+// 插队重写 - 手动触发重试写表失败的记录
+export function retryFailedWrites() {
+  return request({
+    url: '/system/meters/retryFailedWrites',
+    method: 'post'
+  });
+}

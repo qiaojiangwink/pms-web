@@ -1774,12 +1774,19 @@ export default {
       formData.append('socket', this.batchWriteForm.socket);
       formData.append('general', this.batchWriteForm.general);
       formData.append('file', this.batchWriteForm.file);
+      
+      // 立即关闭对话框并显示成功消息
+      this.batchWriteImportDialogVisible = false;
+      this.$modal.msgSuccess('补助电数据发送成功，后台正在处理');
+      
+      // 后台发送请求，不阻塞UI
       batchWriteImport(formData).then(res => {
-        this.$modal.msgSuccess('批量写表任务已提交，后台正在处理');
-        this.batchWriteImportDialogVisible = false;
-        this.getList();
+        console.log('批量写表请求成功:', res);
+        this.getList(); // 刷新列表
       }).catch(err => {
-        this.$modal.msgError(err.message || '批量写表失败');
+        console.error('批量写表请求失败:', err);
+        // 如果请求失败，显示错误消息但不重新打开对话框
+        this.$modal.msgError('批量写表请求失败：' + (err.message || '网络错误'));
       });
     },
   },

@@ -47,6 +47,11 @@
               </el-form-item>
             </el-col>
             <el-col :span="4">
+              <el-form-item label="网络ID" prop="netid">
+                <el-input v-model="queryParams.netid" placeholder="请输入网络ID" clearable size="small" @keyup.enter.native="handleQuery"/>
+              </el-form-item>
+            </el-col>
+            <el-col :span="4">
               <el-form-item>
                 <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
                 <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -105,6 +110,18 @@
                 >导出</el-button
               >
             </el-col>
+            <el-col :span="1.5">
+              <el-button
+                type="info"
+                plain
+                icon="el-icon-refresh-right"
+                size="mini"
+                :loading="retryLoading"
+                @click="handleRetryFailedWrites"
+                v-hasPermi="['system:meters:retry']"
+                >插队重写</el-button
+              >
+            </el-col>
 
           </el-row>
           <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
@@ -146,6 +163,7 @@
 <!--          <el-table-column label="idserial" align="center" prop="idserial"  width="120px" />-->
           <el-table-column label="支付方式" align="center" prop="paytype" />
 <!--          <el-table-column label="recno" align="center" prop="recNo" />-->
+          <el-table-column label="网络ID" align="center" prop="netid" width="80px" />
           <el-table-column label="写电状态" align="center" prop="xfStatus" width="100px">
             <template slot-scope="scope">
               <el-tag v-if="scope.row.xfStatus === '成功'" type="success">成功</el-tag>
@@ -304,6 +322,11 @@
               </el-select>
             </el-form-item>
           </el-col>
+          <el-col :span="8">
+            <el-form-item label="网络ID" prop="netid">
+              <el-input v-model="form.netid" placeholder="请输入网络ID" />
+            </el-form-item>
+          </el-col>
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -316,6 +339,7 @@
 
 <script>
 import { listGd, getGd, delGd, addGd, updateGd, exportGd } from "@/api/system/gd";
+import { retryFailedWrites } from "@/api/system/meters";
 import MeterTypeSelector from '@/components/MeterTypeSelector';
 
 export default {
@@ -329,6 +353,8 @@ export default {
       loading: true,
       // 导出遮罩层
       exportLoading: false,
+      // 重试遮罩层
+      retryLoading: false,
       // 选中数组
       ids: [],
       // 非单个禁用
@@ -368,7 +394,8 @@ export default {
         recNo: null,
         xfStatus: null,
         beforePower: null,
-        afterPower: null
+        afterPower: null,
+        netid: null
       },
       // 表单参数
       form: {},
@@ -419,7 +446,8 @@ export default {
         recNo: null,
         xfStatus: null,
         beforePower: null,
-        afterPower: null
+        afterPower: null,
+        netid: null
       };
       this.resetForm('form');
     },
@@ -501,6 +529,20 @@ export default {
         this.$download.name(response.msg);
         this.exportLoading = false;
       }).catch(() => {});
+    },
+    /** 插队重写按钮操作 */
+    handleRetryFailedWrites() {
+      this.$modal.confirm('是否确认手动触发重试写表失败的记录？此操作将立即执行重试任务。').then(() => {
+        this.retryLoading = true;
+        return retryFailedWrites();
+      }).then(response => {
+        this.$modal.msgSuccess(response.msg || '插队重写任务已启动');
+        this.retryLoading = false;
+        // 刷新列表以查看最新状态
+        this.getList();
+      }).catch(() => {
+        this.retryLoading = false;
+      });
     }
   }
 };
