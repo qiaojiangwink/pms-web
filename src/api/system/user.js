@@ -142,3 +142,27 @@ export function updateAuthRole(data) {
     params: data
   })
 }
+
+// 保存用户收发器号权限
+export function updateUserMeterTypes(data) {
+  return request({
+    url: '/system/user/authMeterType',
+    method: 'put',
+    params: {
+      userId: data.userId,
+      meterTypes: data.meterTypes
+    },
+    paramsSerializer: function(params) {
+      const parts = [];
+      if (params.userId) {
+        parts.push('userId=' + encodeURIComponent(params.userId));
+      }
+      if (params.meterTypes && Array.isArray(params.meterTypes)) {
+        params.meterTypes.forEach(function(meterType) {
+          parts.push('meterTypes=' + encodeURIComponent(meterType));
+        });
+      }
+      return parts.join('&');
+    }
+  })
+}

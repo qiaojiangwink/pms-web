@@ -269,6 +269,47 @@
                 </el-row>
                 <el-row>
                     <el-col :span="24">
+                        <el-form-item label="收发器号权限">
+                            <el-select 
+                                ref="meterTypeSelect"
+                                v-model="form.meterTypes" 
+                                multiple 
+                                placeholder="请选择可访问的收发器号" 
+                                style="width: 100%;"
+                                class="meter-type-select"
+                                clearable
+                                collapse-tags
+                                filterable
+                                :disabled="allMeterTypes.length === 0"
+                                :key="'meter-select-' + allMeterTypes.length"
+                                @focus="handleMeterTypeFocus"
+                                @visible-change="handleMeterTypeVisibleChange"
+                                @change="handleMeterTypeChange"
+                                @click.native="handleMeterTypeClick"
+                                popper-class="meter-type-dropdown"
+                                reserve-keyword
+                                default-first-option
+                            >
+                                <el-option
+                                    v-for="(item, index) in allMeterTypes"
+                                    :key="`meter-option-${index}-${item}`"
+                                    :label="item"
+                                    :value="item"
+                                    :disabled="false"
+                                >
+                                    <span>{{ item }}</span>
+                                </el-option>
+                            </el-select>
+                            <div style="margin-top: 5px; color: #909399; font-size: 12px;">
+                                不选择任何收发器号表示可以访问所有收发器号数据
+                                <span v-if="allMeterTypes.length === 0" style="color: #f56c6c;">（暂无可用的收发器号数据）</span>
+                                <span v-else style="color: #67c23a;">（共{{ allMeterTypes.length }}个收发器号可选，已选{{ form.meterTypes ? form.meterTypes.length : 0 }}个）</span>
+                            </div>
+                        </el-form-item>
+                    </el-col>
+                </el-row>
+                <el-row>
+                    <el-col :span="24">
                         <el-form-item label="备注">
                             <el-input v-model="form.remark" type="textarea" placeholder="请输入内容"></el-input>
                         </el-form-item>
@@ -318,7 +359,7 @@
 </template>
 
 <script>
-import { listUser, getUser, delUser, addUser, updateUser, exportUser, resetUserPwd, changeUserStatus, importTemplate } from '@/api/system/user';
+import { listUser, getUser, delUser, addUser, updateUser, exportUser, resetUserPwd, changeUserStatus, importTemplate, updateUserMeterTypes as updateUserMeterTypesApi } from '@/api/system/user';
 import { getToken } from '@/utils/auth';
 import { treeselect } from '@/api/system/dept';
 import { syncUser } from '@/api/pms/qyweixin';
@@ -364,6 +405,8 @@ export default {
             postOptions: [],
             // 角色选项
             roleOptions: [],
+            // 收发器号选项
+            allMeterTypes: [],
             // 表单参数
             form: {},
             defaultProps: {
@@ -448,8 +491,31 @@ export default {
         this.getConfigKey('sys.user.initPassword').then(response => {
             this.initPassword = response.msg;
         });
+        // 预加载收发器号数据
+        this.loadMeterTypes();
     },
     methods: {
+        /** 预加载收发器号数据 */
+        loadMeterTypes() {
+            console.log('开始加载收发器号数据...');
+            getUser().then(response => {
+                if (response.data && response.data.allMeterTypes) {
+                    this.allMeterTypes = response.data.allMeterTypes;
+                    console.log('收发器号数据加载完成:', this.allMeterTypes.length, '个选项');
+                    
+                    // 强制刷新组件
+                    this.$nextTick(() => {
+                        this.refreshMeterTypeSelect();
+                    });
+                } else {
+                    console.warn('未获取到收发器号数据');
+                    this.allMeterTypes = [];
+                }
+            }).catch(error => {
+                console.error('加载收发器号数据失败:', error);
+                this.allMeterTypes = [];
+            });
+        },
         syncUser() {
             this.userLoading = true;
             syncUser().then(res => {
@@ -518,6 +584,7 @@ export default {
                 remark: undefined,
                 postIds: [],
                 roleIds: [],
+                meterTypes: [],
             };
             this.resetForm('form');
         },
@@ -558,6 +625,7 @@ export default {
             getUser().then(response => {
                 this.postOptions = response.posts;
                 this.roleOptions = response.roles;
+                this.allMeterTypes = response.allMeterTypes || [];
                 this.open = true;
                 this.title = '添加用户';
                 this.form.password = this.initPassword;
@@ -572,8 +640,10 @@ export default {
                 this.form = response.data;
                 this.postOptions = response.posts;
                 this.roleOptions = response.roles;
+                this.allMeterTypes = response.allMeterTypes || [];
                 this.form.postIds = response.postIds;
                 this.form.roleIds = response.roleIds;
+                this.form.meterTypes = response.meterTypes || [];
                 this.open = true;
                 this.title = '修改用户';
                 this.form.password = '';
@@ -601,18 +671,28 @@ export default {
             this.$router.push('/system/user-auth/role/' + userId);
         },
         /** 提交按钮 */
-        submitForm: function () {
+        submitForm: function() {
             this.$refs['form'].validate(valid => {
                 if (valid) {
                     if (this.form.userId != undefined) {
                         updateUser(this.form).then(response => {
                             this.$modal.msgSuccess('修改成功');
+                            // 保存收发器号权限（无论是否有选择都要保存）
+                            this.updateUserMeterTypes(this.form.userId, this.form.meterTypes || []);
                             this.open = false;
                             this.getList();
                         });
                     } else {
                         addUser(this.form).then(response => {
                             this.$modal.msgSuccess('新增成功');
+                            // 保存收发器号权限
+                            if (this.form.meterTypes && this.form.meterTypes.length > 0) {
+                                // 新增用户时，需要从响应中获取用户ID
+                                const userId = response.data || response.userId;
+                                if (userId) {
+                                    this.updateUserMeterTypes(userId, this.form.meterTypes);
+                                }
+                            }
                             this.open = false;
                             this.getList();
                         });
@@ -676,6 +756,119 @@ export default {
         submitFileForm() {
             this.$refs.upload.submit();
         },
+        /** 更新用户收发器号权限 */
+        updateUserMeterTypes(userId, meterTypes) {
+            console.log('开始更新用户收发器号权限');
+            console.log('用户ID:', userId);
+            console.log('收发器号权限:', meterTypes);
+            
+            const data = {
+                userId: userId,
+                meterTypes: meterTypes || []
+            };
+            
+            console.log('发送的数据:', data);
+            
+            updateUserMeterTypesApi(data).then(response => {
+                console.log('收发器号权限更新响应:', response);
+                if (response.code === 200) {
+                    console.log('收发器号权限更新成功');
+                } else {
+                    this.$modal.msgError('收发器号权限更新失败：' + response.msg);
+                }
+            }).catch(error => {
+                console.error('收发器号权限更新失败：', error);
+                this.$modal.msgError('收发器号权限更新失败');
+            });
+        },
+        /** 收发器号选择器获得焦点 */
+        handleMeterTypeFocus() {
+            console.log('收发器号选择器获得焦点');
+            console.log('当前allMeterTypes:', this.allMeterTypes);
+            console.log('当前form.meterTypes:', this.form.meterTypes);
+        },
+        /** 收发器号选择器下拉框显示/隐藏 */
+        handleMeterTypeVisibleChange(visible) {
+            console.log('收发器号选择器下拉框显示状态:', visible);
+            if (visible && this.allMeterTypes.length === 0) {
+                console.log('下拉框打开但没有数据，尝试重新加载');
+                this.loadMeterTypes();
+            }
+        },
+        /** 收发器号选择器值变化 */
+        handleMeterTypeChange(value) {
+            console.log('收发器号选择器值变化:', value);
+            this.form.meterTypes = value;
+            this.$forceUpdate(); // 强制更新组件
+        },
+        /** 收发器号选择器点击事件 */
+        handleMeterTypeClick() {
+            console.log('收发器号选择器被点击');
+            // 强制刷新组件状态
+            this.$nextTick(() => {
+                if (this.$refs.meterTypeSelect) {
+                    this.$refs.meterTypeSelect.blur();
+                    this.$refs.meterTypeSelect.focus();
+                }
+            });
+        },
+        /** 强制刷新收发器号选择器 */
+        refreshMeterTypeSelect() {
+            console.log('强制刷新收发器号选择器');
+            this.$forceUpdate();
+            this.$nextTick(() => {
+                if (this.$refs.meterTypeSelect) {
+                    this.$refs.meterTypeSelect.$forceUpdate();
+                }
+            });
+        },
     },
 };
 </script>
+
+<style scoped>
+/* 收发器号多选组件样式 */
+.meter-type-select {
+    z-index: 9999 !important;
+}
+
+.meter-type-select .el-select__tags {
+    max-height: 100px;
+    overflow-y: auto;
+}
+
+.meter-type-select .el-input__inner {
+    cursor: pointer !important;
+}
+
+.meter-type-dropdown {
+    z-index: 9999 !important;
+    border: 2px solid #409eff !important;
+}
+
+.meter-type-dropdown .el-select-dropdown__item {
+    padding: 8px 20px;
+    cursor: pointer !important;
+}
+
+.meter-type-dropdown .el-select-dropdown__item:hover {
+    background-color: #f5f7fa !important;
+    color: #409eff !important;
+}
+
+.meter-type-dropdown .el-select-dropdown__item.selected {
+    background-color: #409eff !important;
+    color: #fff !important;
+    font-weight: bold;
+}
+
+/* 强制显示下拉箭头 */
+.meter-type-select .el-input__suffix {
+    display: block !important;
+}
+
+.meter-type-select .el-select__caret {
+    display: block !important;
+    cursor: pointer !important;
+}
+</style>
