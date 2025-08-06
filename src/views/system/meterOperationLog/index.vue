@@ -61,47 +61,43 @@
 
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button
-          type="danger"
-          plain
-          icon="el-icon-delete"
-          size="mini"
-          :disabled="multiple"
-          @click="handleDelete"
-          v-hasPermi="['system:meterOperationLog:remove']"
-        >删除</el-button>
-      </el-col>
+          <el-button
+            type="danger"
+            plain
+            icon="Delete"
+            size="mini"
+            :disabled="multiple"
+            @click="handleDelete"
+          >删除</el-button>
+        </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="danger"
-          plain
-          icon="el-icon-delete"
-          size="mini"
-          @click="handleClean"
-          v-hasPermi="['system:meterOperationLog:remove']"
-        >清空</el-button>
-      </el-col>
+          <el-button
+            type="danger"
+            plain
+            icon="Delete"
+            size="mini"
+            @click="handleClear"
+          >清空</el-button>
+        </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="warning"
-          plain
-          icon="el-icon-download"
-          size="mini"
-          :loading="exportLoading"
-          @click="handleExport"
-          v-hasPermi="['system:meterOperationLog:export']"
-        >导出</el-button>
-      </el-col>
+          <el-button
+            type="warning"
+            plain
+            icon="Download"
+            size="mini"
+            :loading="exportLoading"
+            @click="handleExport"
+          >导出</el-button>
+        </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="info"
-          plain
-          icon="el-icon-pie-chart"
-          size="mini"
-          @click="handleStats"
-          v-hasPermi="['system:meterOperationLog:query']"
-        >统计</el-button>
-      </el-col>
+          <el-button
+            type="info"
+            plain
+            icon="PieChart"
+            size="mini"
+            @click="handleStats"
+          >统计</el-button>
+        </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -161,12 +157,11 @@
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="120">
         <template slot-scope="scope">
           <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-view"
-            @click="handleView(scope.row)"
-            v-hasPermi="['system:meterOperationLog:query']"
-          >详细</el-button>
+              size="mini"
+              type="text"
+              icon="View"
+              @click="handleView(scope.row)"
+            >详细</el-button>
         </template>
       </el-table-column>
     </el-table>
