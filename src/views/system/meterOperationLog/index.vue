@@ -1,13 +1,22 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch" label-width="80px">
+    <el-form :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch" label-width="68px" size="small">
       <el-form-item label="收发器号" prop="meterType">
         <MeterTypeSelector
           v-model="queryParams.meterType"
           placeholder="请选择电表类型"
           size="small"
-          style="width: 200px;"
+          style="width: 180px;"
           @change="handleMeterTypeChange"
+        />
+      </el-form-item>
+      <el-form-item label="户号" prop="householdNumber">
+        <el-input
+          v-model="queryParams.householdNumber"
+          placeholder="请输入户号"
+          clearable
+          size="small"
+          style="width: 150px;"
         />
       </el-form-item>
       <el-form-item label="操作方法" prop="operationMethod">
@@ -16,7 +25,7 @@
           placeholder="请选择操作方法"
           clearable
           size="small"
-          style="width: 200px"
+          style="width: 160px;"
         >
           <el-option label="自动抄表断闸" value="自动抄表断闸" />
           <el-option label="普通抄表" value="普通抄表" />
@@ -25,8 +34,6 @@
           <el-option label="页面写表无分合" value="页面写表无分合" />
           <el-option label="分合闸控制" value="分合闸控制" />
           <el-option label="功率设置" value="功率设置" />
-<!--          <el-option label="批量写表" value="批量写表" />-->
-<!--          <el-option label="批量分合闸" value="批量分合闸" />-->
         </el-select>
       </el-form-item>
       <el-form-item label="操作结果" prop="operationResult">
@@ -35,7 +42,7 @@
           placeholder="操作结果"
           clearable
           size="small"
-          style="width: 200px"
+          style="width: 120px;"
         >
           <el-option label="成功" value="成功" />
           <el-option label="失败" value="失败" />
@@ -45,7 +52,7 @@
         <el-date-picker
           v-model="dateRange"
           size="small"
-          style="width: 240px"
+          style="width: 240px;"
           value-format="yyyy-MM-dd"
           type="daterange"
           range-separator="-"
@@ -54,55 +61,12 @@
         ></el-date-picker>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        <el-button type="primary" icon="el-icon-search" size="small" @click="handleQuery">搜索</el-button>
+        <el-button icon="el-icon-refresh" size="small" @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
-          <el-button
-            type="danger"
-            plain
-            icon="Delete"
-            size="mini"
-            :disabled="multiple"
-            @click="handleDelete"
-          >删除</el-button>
-        </el-col>
-      <el-col :span="1.5">
-          <el-button
-            type="danger"
-            plain
-            icon="Delete"
-            size="mini"
-            @click="handleClear"
-          >清空</el-button>
-        </el-col>
-      <el-col :span="1.5">
-          <el-button
-            type="warning"
-            plain
-            icon="Download"
-            size="mini"
-            :loading="exportLoading"
-            @click="handleExport"
-          >导出</el-button>
-        </el-col>
-      <el-col :span="1.5">
-          <el-button
-            type="info"
-            plain
-            icon="PieChart"
-            size="mini"
-            @click="handleStats"
-          >统计</el-button>
-        </el-col>
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
-    </el-row>
-
-    <el-table ref="tables" v-loading="loading" :data="list" @selection-change="handleSelectionChange" :default-sort="defaultSort" @sort-change="handleSortChange">
-      <el-table-column type="selection" width="55" align="center" />
+    <el-table ref="tables" v-loading="loading" :data="list" :default-sort="defaultSort" @sort-change="handleSortChange">
 <!--      <el-table-column label="日志编号" align="center" prop="id" width="80" />-->
 <!--      <el-table-column label="操作人员" align="center" prop="operator" width="100" :show-overflow-tooltip="true" />-->
       <el-table-column label="操作方法" align="center" prop="operationMethod" width="130">
@@ -159,8 +123,9 @@
           <el-button
               size="mini"
               type="text"
-              icon="View"
+              icon="el-icon-view"
               @click="handleView(scope.row)"
+              v-hasPermi="['system:meterOperationLog:query']"
             >详细</el-button>
         </template>
       </el-table-column>
@@ -235,59 +200,13 @@
         <el-button @click="open = false">关 闭</el-button>
       </div>
     </el-dialog>
-
-    <!-- 操作统计对话框 -->
-    <el-dialog title="电表操作统计" :visible.sync="statsOpen" width="600px" append-to-body>
-      <el-row :gutter="20">
-        <el-col :span="8">
-          <div class="stat-card">
-            <div class="stat-title">总操作次数</div>
-            <div class="stat-value">{{ stats.totalOperations || 0 }}</div>
-          </div>
-        </el-col>
-        <el-col :span="8">
-          <div class="stat-card success">
-            <div class="stat-title">成功次数</div>
-            <div class="stat-value">{{ stats.successOperations || 0 }}</div>
-          </div>
-        </el-col>
-        <el-col :span="8">
-          <div class="stat-card danger">
-            <div class="stat-title">失败次数</div>
-            <div class="stat-value">{{ stats.failureOperations || 0 }}</div>
-          </div>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20" style="margin-top: 20px;">
-        <el-col :span="12">
-          <div class="stat-card">
-            <div class="stat-title">成功率</div>
-            <div class="stat-value">{{ stats.successRate || '0%' }}</div>
-          </div>
-        </el-col>
-        <el-col :span="12">
-          <div class="stat-card">
-            <div class="stat-title">平均执行时间</div>
-            <div class="stat-value">{{ stats.avgExecutionTime || '0ms' }}</div>
-          </div>
-        </el-col>
-      </el-row>
-      <div slot="footer" class="dialog-footer">
-        <el-button @click="statsOpen = false">关 闭</el-button>
-      </div>
-    </el-dialog>
   </div>
 </template>
 
 <script>
 import {
   listMeterOperationLog,
-  getMeterOperationLog,
-  delMeterOperationLog,
-  batchDelMeterOperationLog,
-  clearMeterOperationLog,
-  exportMeterOperationLog,
-  getMeterOperationStats
+  getMeterOperationLog
 } from "@/api/system/meterOperationLog";
 import MeterTypeSelector from '@/components/MeterTypeSelector'
 
@@ -300,12 +219,6 @@ export default {
     return {
       // 遮罩层
       loading: true,
-      // 导出遮罩层
-      exportLoading: false,
-      // 选中数组
-      ids: [],
-      // 非多个禁用
-      multiple: true,
       // 显示搜索条件
       showSearch: true,
       // 总条数
@@ -314,10 +227,6 @@ export default {
       list: [],
       // 是否显示弹出层
       open: false,
-      // 统计弹出层
-      statsOpen: false,
-      // 统计数据
-      stats: {},
       // 日期范围
       dateRange: [],
       // 默认排序
@@ -329,6 +238,7 @@ export default {
         pageNum: 1,
         pageSize: 500,
         meterType: undefined,
+        householdNumber: undefined,
         operationMethod: undefined,
         operationResult: undefined
       },
@@ -341,7 +251,9 @@ export default {
     /** 查询电表操作日志列表 */
     getList() {
       this.loading = true;
-      listMeterOperationLog(this.addDateRange(this.queryParams, this.dateRange)).then(response => {
+      // 修复时间范围查询参数名称
+      let params = this.addDateRange(this.queryParams, this.dateRange, 'OperationTime');
+      listMeterOperationLog(params).then(response => {
         // ActionResult结构: {code, msg, data: {rows, total}}
         this.list = response.data.rows || [];
         this.total = response.data.total || 0;
@@ -362,8 +274,7 @@ export default {
     },
     /** 多选框选中数据 */
     handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.id);
-      this.multiple = !selection.length;
+      // 已移除多选功能，此方法保留但不执行任何操作
     },
     /** 排序触发事件 */
     handleSortChange(column, prop, order) {
@@ -375,45 +286,6 @@ export default {
     handleView(row) {
       this.open = true;
       this.form = row;
-    },
-    /** 删除按钮操作 */
-    handleDelete(row) {
-      const logIds = row.id || this.ids;
-      this.$modal.confirm('是否确认删除日志编号为"' + logIds + '"的数据项？').then(function() {
-        return batchDelMeterOperationLog(logIds);
-      }).then(() => {
-        this.getList();
-        this.$modal.msgSuccess("删除成功");
-      }).catch(() => {});
-    },
-    /** 清空按钮操作 */
-    handleClean() {
-      this.$modal.confirm('是否确认清空所有电表操作日志数据项？').then(function() {
-        return clearMeterOperationLog();
-      }).then(() => {
-        this.getList();
-        this.$modal.msgSuccess("清空成功");
-      }).catch(() => {});
-    },
-    /** 导出按钮操作 */
-    handleExport() {
-      const queryParams = this.queryParams;
-      this.$modal.confirm('是否确认导出所有电表操作日志数据项？').then(() => {
-        this.exportLoading = true;
-        return exportMeterOperationLog(queryParams);
-      }).then(response => {
-        this.$download.name(response.msg);
-        this.exportLoading = false;
-      }).catch(() => {
-        this.exportLoading = false;
-      });
-    },
-    /** 统计按钮操作 */
-    handleStats() {
-      getMeterOperationStats(this.addDateRange({}, this.dateRange)).then(response => {
-        this.stats = response.data;
-        this.statsOpen = true;
-      });
     },
     /** 处理收发器号选择变化 */
     handleMeterTypeChange(value, queryType) {
@@ -427,46 +299,4 @@ export default {
 </script>
 
 <style scoped>
-.stat-card {
-  background: #f8f9fa;
-  border: 1px solid #e9ecef;
-  border-radius: 4px;
-  padding: 20px;
-  text-align: center;
-  transition: all 0.3s;
-}
-
-.stat-card:hover {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.stat-card.success {
-  background: #f0f9ff;
-  border-color: #67c23a;
-}
-
-.stat-card.danger {
-  background: #fef0f0;
-  border-color: #f56c6c;
-}
-
-.stat-title {
-  font-size: 14px;
-  color: #666;
-  margin-bottom: 10px;
-}
-
-.stat-value {
-  font-size: 24px;
-  font-weight: bold;
-  color: #333;
-}
-
-.success .stat-value {
-  color: #67c23a;
-}
-
-.danger .stat-value {
-  color: #f56c6c;
-}
 </style>
