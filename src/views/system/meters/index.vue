@@ -326,7 +326,7 @@
               <span>{{ new Date(scope.row.lastReadingTime).toLocaleString() }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="通讯类型" align="center" prop="status" width="100px" />
+          <!--          <el-table-column label="通讯类型" align="center" prop="status" width="100px" />-->
           <!--          <el-table-column label="最近自动抄表时间" align="center" prop="category" width="150px"/>-->
           <!--          <el-table-column label="变比" align="center" prop="notes" />-->
           <el-table-column label="功率" align="center" prop="powerLevel" width="80px" />
@@ -431,18 +431,18 @@
         <el-form-item label="户号" prop="householdNumber">
           <el-input v-model="form.householdNumber" placeholder="请输入户号" />
         </el-form-item>
-<!--        <el-form-item label="购电量" prop="totalPowerUsage">-->
-<!--          <el-input v-model="form.totalPowerUsage" placeholder="请输入购电量" />-->
-<!--        </el-form-item>-->
+        <!--        <el-form-item label="购电量" prop="totalPowerUsage">-->
+        <!--          <el-input v-model="form.totalPowerUsage" placeholder="请输入购电量" />-->
+        <!--        </el-form-item>-->
         <el-form-item label="剩余电量" prop="remainingPower">
           <el-input v-model="form.remainingPower" placeholder="请输入剩余电量" />
         </el-form-item>
-<!--        <el-form-item label="总购电量" prop="rechargePower">-->
-<!--          <el-input v-model="form.rechargePower" placeholder="请输入总购电量" />-->
-<!--        </el-form-item>-->
-<!--        <el-form-item label="余电总量" prop="initialValue">-->
-<!--          <el-input v-model="form.initialValue" placeholder="请输入余电总量" />-->
-<!--        </el-form-item>-->
+        <!--        <el-form-item label="总购电量" prop="rechargePower">-->
+        <!--          <el-input v-model="form.rechargePower" placeholder="请输入总购电量" />-->
+        <!--        </el-form-item>-->
+        <!--        <el-form-item label="余电总量" prop="initialValue">-->
+        <!--          <el-input v-model="form.initialValue" placeholder="请输入余电总量" />-->
+        <!--        </el-form-item>-->
         <el-form-item label="状态">
           <el-input v-model="form.status" placeholder="请输入状态" />
         </el-form-item>
@@ -1473,7 +1473,7 @@ export default {
 
       this.$modal.confirm(`确认要对选中的 ${selectedMeters.length} 个电表进行批量写表(清零)操作吗？`).then(() => {
         // 立即显示发送成功消息
-        this.$modal.msgSuccess('发送批量写表指令成功');
+        this.$modal.msgSuccess('批量写表指令已发送，系统正在后台处理');
 
         // 构造批量写表参数
         const meterParams = selectedMeters.map(meter => ({
@@ -1483,29 +1483,16 @@ export default {
           meterType: meter.meterType,
         }));
 
-        // 后台执行批量写表操作，使用新的多选API
+        // 后台执行批量写表操作，不等待结果
         multiWriteMeter(meterParams).then(response => {
           console.log('批量写表响应:', response);
-
-          // 处理响应结果
-          if (response && response.data) {
-            const result = response.data;
-            if (result.successCount > 0) {
-              this.$modal.msgSuccess(`批量写表完成：成功 ${result.successCount} 个，失败 ${result.failureCount} 个`);
-            }
-            if (result.failureCount > 0 && result.failureDetails) {
-              console.warn('写表失败详情:', result.failureDetails);
-            }
-          } else if (typeof response === 'object' && response.code && response.code !== 200) {
-            let errorMsg = response.data || response.msg || response.message || JSON.stringify(response);
-            this.$modal.msgError(errorMsg);
-          }
-
-          // 无论成功失败都刷新列表
-          this.getList();
+          // 不显示任何响应消息，让后端慢慢处理
         }).catch(error => {
           console.error('批量写表请求失败:', error);
-          this.$modal.msgError('批量写表请求失败: ' + error.message);
+          // 只在网络错误等明显问题时显示错误
+          if (error.message && error.message.includes('网络')) {
+            this.$modal.msgError('网络连接失败，请检查网络状态');
+          }
         });
       }).catch(() => {
       });
@@ -1534,7 +1521,7 @@ export default {
       const selectedMeters = this.metersList.filter(meter => this.ids.includes(meter.id));
 
       // 立即显示发送成功消息
-      this.$modal.msgSuccess('发送批量分合闸指令成功');
+      this.$modal.msgSuccess('批量分合闸指令已发送，系统正在后台处理');
       this.batchSwitchDialogVisible = false;
 
       // 构造批量分合闸参数
@@ -1545,43 +1532,16 @@ export default {
         meterType: meter.meterType,
       }));
 
-      // 后台执行批量分合闸操作，使用新的多选API
+      // 后台执行批量分合闸操作，不等待结果
       multiSwitchControl(switchParams).then(response => {
         console.log('批量分合闸响应:', response);
-
-        // 处理响应结果
-        if (response && response.data) {
-          const result = response.data;
-          if (result.successCount > 0) {
-            this.$modal.msgSuccess(`批量分合闸完成：成功 ${result.successCount} 个，失败 ${result.failureCount} 个`);
-          }
-          if (result.failureCount > 0 && result.failureDetails) {
-            console.warn('分合闸失败详情:', result.failureDetails);
-          }
-        } else if (response === '批量分合闸成功' || response === '分合闸成功' || response === 'OK!' || (response.data && (response.data === '批量分合闸成功' || response.data === '分合闸成功' || response.data === 'OK!'))) {
-          // 标准成功响应，不显示额外信息
-        } else if (typeof response === 'string' && response.length > 0 && !response.includes('错误') && !response.includes('失败') && !response.includes('异常')) {
-          // 显示具体的操作结果信息（绿色框）
-          this.$modal.msgSuccess(response);
-        } else if (typeof response === 'object' && response.data && typeof response.data === 'string' && response.data.length > 0 && !response.data.includes('错误') && !response.data.includes('失败') && !response.data.includes('异常')) {
-          // 显示具体的操作结果信息（绿色框）
-          this.$modal.msgSuccess(response.data);
-        } else {
-          // 只有明确的错误信息才显示红色框
-          let errorMsg = response;
-          if (typeof response === 'object') {
-            errorMsg = response.data || response.msg || response.message || JSON.stringify(response);
-          }
-          if (errorMsg && (errorMsg.includes('错误') || errorMsg.includes('失败') || errorMsg.includes('异常'))) {
-            this.$modal.msgError(errorMsg);
-          }
-        }
-
-        // 无论成功失败都刷新列表
-        this.getList();
+        // 不显示任何响应消息，让后端慢慢处理
       }).catch((error) => {
         console.error('批量分合闸请求失败:', error);
-        this.$modal.msgError(error.message || '批量分合闸请求失败，请检查网络连接');
+        // 只在网络错误等明显问题时显示错误
+        if (error.message && error.message.includes('网络')) {
+          this.$modal.msgError('网络连接失败，请检查网络状态');
+        }
       });
     },
 
@@ -1715,27 +1675,27 @@ export default {
         console.log('API响应:', response);
         console.log('响应数据类型:', typeof response.data);
         console.log('响应数据是否为Blob:', response.data instanceof Blob);
-        
+
         const blob = response.data;
-        
+
         // 验证blob是否有效
         if (!blob || !(blob instanceof Blob)) {
           console.error('无效的blob数据:', blob);
           this.$modal.msgError('下载失败：服务器返回的数据格式不正确');
           return;
         }
-        
+
         const link = document.createElement('a');
         const url = window.URL.createObjectURL(blob);
         link.href = url;
-        
+
         // 从响应头获取文件名，如果没有则使用默认名称
         let filename = '补助电模板.xlsx';
         try {
           // 尝试从Content-Disposition头获取文件名
           const contentDisposition = response.headers['content-disposition'];
           console.log('Content-Disposition头:', contentDisposition);
-          
+
           if (contentDisposition) {
             // 支持RFC 5987格式的文件名 (filename*=UTF-8''encoded_filename)
             const rfc5987Match = contentDisposition.match(/filename\*=UTF-8''(.+)/);
@@ -1754,7 +1714,7 @@ export default {
         } catch (error) {
           console.warn('无法获取动态文件名，使用默认名称:', error);
         }
-        
+
         console.log('最终使用的文件名:', filename);
         link.download = filename;
         link.click();
@@ -1774,11 +1734,11 @@ export default {
       formData.append('socket', this.batchWriteForm.socket);
       formData.append('general', this.batchWriteForm.general);
       formData.append('file', this.batchWriteForm.file);
-      
+
       // 立即关闭对话框并显示成功消息
       this.batchWriteImportDialogVisible = false;
       this.$modal.msgSuccess('补助电数据发送成功，后台正在处理');
-      
+
       // 后台发送请求，不阻塞UI
       batchWriteImport(formData).then(res => {
         console.log('批量写表请求成功:', res);

@@ -536,12 +536,14 @@ export default {
         this.retryLoading = true;
         return retryFailedWrites();
       }).then(response => {
-        this.$modal.msgSuccess(response.msg || '插队重写任务已启动');
+        this.$modal.msgSuccess(response.msg || '插队重写指令已发送，系统正在后台处理');
         this.retryLoading = false;
-        // 刷新列表以查看最新状态
-        this.getList();
-      }).catch(() => {
+      }).catch((error) => {
         this.retryLoading = false;
+        // 只在网络错误等明显问题时显示错误信息
+        if (error && error.message) {
+          this.$modal.msgError('插队重写请求失败: ' + error.message);
+        }
       });
     }
   }
