@@ -13,10 +13,10 @@
       <el-form-item label="户号" prop="householdNumber">
         <el-input
           v-model="queryParams.householdNumber"
-          placeholder="请输入户号"
+          placeholder="请输入户号(可模糊查)"
           clearable
           size="small"
-          style="width: 150px;"
+          style="width: 180px;"
         />
       </el-form-item>
       <el-form-item label="操作方法" prop="operationMethod">
@@ -25,7 +25,7 @@
           placeholder="请选择操作方法"
           clearable
           size="small"
-          style="width: 160px;"
+          style="width: 190px;"
         >
           <el-option label="自动抄表断闸" value="自动抄表断闸" />
           <el-option label="普通抄表" value="普通抄表" />
@@ -42,7 +42,7 @@
           placeholder="操作结果"
           clearable
           size="small"
-          style="width: 120px;"
+          style="width: 150px;"
         >
           <el-option label="成功" value="成功" />
           <el-option label="失败" value="失败" />
