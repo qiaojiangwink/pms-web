@@ -1520,8 +1520,8 @@ export default {
       // 获取选中的电表信息
       const selectedMeters = this.metersList.filter(meter => this.ids.includes(meter.id));
 
-      // 立即显示发送成功消息
-      this.$modal.msgSuccess('批量分合闸指令已发送，系统正在后台处理');
+      // 显示加载状态
+      this.$modal.loading('批量分合闸正在处理中，请稍候...');
       this.batchSwitchDialogVisible = false;
 
       // 构造批量分合闸参数
@@ -1532,16 +1532,49 @@ export default {
         meterType: meter.meterType,
       }));
 
-      // 后台执行批量分合闸操作，不等待结果
+      // 等待后端响应式处理结果（约50秒）
       multiSwitchControl(switchParams).then(response => {
+        this.$modal.closeLoading();
         console.log('批量分合闸响应:', response);
-        // 不显示任何响应消息，让后端慢慢处理
-      }).catch((error) => {
-        console.error('批量分合闸请求失败:', error);
-        // 只在网络错误等明显问题时显示错误
-        if (error.message && error.message.includes('网络')) {
-          this.$modal.msgError('网络连接失败，请检查网络状态');
+        
+        // 检查响应数据格式
+        if (response && response.data) {
+          // 解析成功失败数量
+          const resultText = response.data;
+          const successMatch = resultText.match(/成功:\s*(\d+)/);
+          const failMatch = resultText.match(/失败:\s*(\d+)/);
+          
+          const successCount = successMatch ? parseInt(successMatch[1]) : 0;
+          const failCount = failMatch ? parseInt(failMatch[1]) : 0;
+          const totalCount = successCount + failCount;
+          
+          if (failCount === 0) {
+            this.$modal.msgSuccess(`批量分合闸完成！总共${totalCount}个电表，全部操作成功`);
+          } else if (successCount === 0) {
+            this.$modal.msgError(`批量分合闸完成！总共${totalCount}个电表，全部操作失败`);
+          } else {
+            this.$modal.msgWarning(`批量分合闸完成！总共${totalCount}个电表，成功${successCount}个，失败${failCount}个`);
+          }
+        } else if (response && response.msg) {
+          this.$modal.msgSuccess(response.msg);
+        } else {
+          this.$modal.msgSuccess('批量分合闸操作完成');
         }
+        
+        // 刷新列表
+        this.getList();
+      }).catch((error) => {
+        this.$modal.closeLoading();
+        console.error('批量分合闸请求失败:', error);
+        
+        // 显示详细错误信息
+        let errorMsg = '批量分合闸操作失败';
+        if (error.response && error.response.data && error.response.data.msg) {
+          errorMsg = error.response.data.msg;
+        } else if (error.message) {
+          errorMsg = error.message;
+        }
+        this.$modal.msgError(errorMsg);
       });
     },
 
