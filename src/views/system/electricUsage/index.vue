@@ -60,6 +60,7 @@
                 plain
                 icon="el-icon-download"
                 size="mini"
+                :disabled="!canExport"
                 @click="handleExport"
               >导出</el-button>
             </el-form-item>
@@ -274,7 +275,22 @@ export default {
         householdNumber: null,
         recordDate: null
       },
+      // 分页选项
+      pageSizes: [50, 100, 500, 800],
     };
+  },
+  computed: {
+    // 计算是否可以导出
+    canExport() {
+      // 检查是否选择了时间段
+      const hasTimeRange = this.queryParams.recordDate && this.queryParams.recordDate.length === 2;
+      
+      // 检查门牌号是否唯一
+      const uniqueAddresses = [...new Set(this.usageList.map(item => item.address))];
+      const hasUniqueAddress = uniqueAddresses.length === 1;
+      
+      return hasTimeRange && hasUniqueAddress && this.usageList.length > 0;
+    }
   },
   created() {
     this.getList();
@@ -359,9 +375,44 @@ export default {
     },
     /** 导出按钮操作 */
     handleExport() {
-      this.download('system/electricUsage/export', {
-        ...this.queryParams
-      }, `用电记录_${new Date().getTime()}.xlsx`);
+      if (!this.canExport) {
+        this.$modal.msgWarning('请选择时间段，确保查询结果中门牌号唯一且有数据后再导出');
+        return;
+      }
+      
+      // 导出前先搜索，确保数据是最新的
+      this.handleQuery();
+      
+      this.$nextTick(() => {
+        if (!this.canExport) {
+          this.$modal.msgWarning('当前查询条件不满足导出要求');
+          return;
+        }
+        
+        // 构建导出参数
+        const params = {
+          address: this.queryParams.address,
+          meterType: this.queryParams.meterType,
+          queryType: this.queryParams.queryType,
+          householdNumber: this.queryParams.householdNumber
+        };
+        
+        // 处理时间参数
+        if (this.queryParams.recordDate && this.queryParams.recordDate.length === 2) {
+          params.startDate = this.queryParams.recordDate[0];
+          params.endDate = this.queryParams.recordDate[1];
+        }
+        
+        this.$modal.confirm('是否确认导出用电记录数据？').then(() => {
+          this.exportLoading = true;
+          return exportElectricUsage(params);
+        }).then(response => {
+          this.$download.name(response.msg);
+          this.exportLoading = false;
+        }).catch(() => {
+          this.exportLoading = false;
+        });
+      });
     },
 
     /** 电表类型选择变化处理 */

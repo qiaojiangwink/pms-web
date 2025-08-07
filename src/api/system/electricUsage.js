@@ -31,8 +31,7 @@ export function exportElectricUsage(query) {
   return request({
     url: '/system/electricUsage/export',
     method: 'get',
-    params: query,
-    responseType: 'blob'
+    params: query
   })
 }
 
