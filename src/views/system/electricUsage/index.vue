@@ -407,7 +407,29 @@ export default {
           this.exportLoading = true;
           return exportElectricUsage(params);
         }).then(response => {
-          this.$download.name(response.msg);
+          // 处理文件下载
+          const blob = new Blob([response], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+          const url = window.URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          
+          // 生成文件名
+          let fileName = '用电记录数据';
+          if (params.address) {
+            fileName = params.address.replace(/\//g, '-');
+          }
+          if (params.startDate && params.endDate) {
+            fileName += `_${params.startDate}到${params.endDate}`;
+          }
+          fileName += '.xlsx';
+          
+          link.download = fileName;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          window.URL.revokeObjectURL(url);
+          
+          this.$modal.msgSuccess('导出成功');
           this.exportLoading = false;
         }).catch(() => {
           this.exportLoading = false;
