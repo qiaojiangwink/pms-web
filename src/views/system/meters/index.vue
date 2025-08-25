@@ -256,6 +256,18 @@
             </el-button>
 
             <el-button
+              type="warning"
+              plain
+              icon="el-icon-refresh"
+              size="mini"
+              :disabled="single"
+              @click="handleErrorReset"
+              v-hasPermi="['system:meters:write']"
+            >
+              乱码清零
+            </el-button>
+
+            <el-button
               type="danger"
               plain
               icon="el-icon-switch-button"
@@ -326,7 +338,7 @@
               <span>{{ new Date(scope.row.lastReadingTime).toLocaleString() }}</span>
             </template>
           </el-table-column>
-          <!--          <el-table-column label="通讯类型" align="center" prop="status" width="100px" />-->
+                    <el-table-column v-if="$store.getters.roles && $store.getters.roles.includes('admin')" label="通讯类型" align="center" prop="status" width="100px" />
           <!--          <el-table-column label="最近自动抄表时间" align="center" prop="category" width="150px"/>-->
           <!--          <el-table-column label="变比" align="center" prop="notes" />-->
           <el-table-column label="功率" align="center" prop="powerLevel" width="80px" />
@@ -665,6 +677,7 @@ import {
   readByTransceiver,
   downloadBatchWriteTemplate,
   batchWriteImport,
+  resetMeterError,
 } from '@/api/system/meters';
 import { listMeterType } from '@/api/system/meterType';
 import MeterTypeSelector from '@/components/MeterTypeSelector';
@@ -1489,12 +1502,34 @@ export default {
           // 不显示任何响应消息，让后端慢慢处理
         }).catch(error => {
           console.error('批量写表请求失败:', error);
-          // 只在网络错误等明显问题时显示错误
-          if (error.message && error.message.includes('网络')) {
-            this.$modal.msgError('网络连接失败，请检查网络状态');
-          }
         });
-      }).catch(() => {
+      });
+    },
+          
+    // 乱码清零处理方法
+    handleErrorReset() {
+      if (this.ids.length === 0) {
+        this.$modal.msgError('请先选择需要操作的电表');
+        return;
+      }
+
+      const row = this.metersList.find(meter => meter.id === this.ids[0]);
+      if (!row) {
+        this.$modal.msgError('未找到选中的电表信息');
+        return;
+      }
+
+      this.$modal.confirm(`确认要对电表号为 ${row.meterNumber} 的电表进行乱码清零操作吗？此操作将清零该电表的所有32个户号。`).then(() => {
+        this.loading = true;
+        // 调用乱码清零API
+        resetMeterError(row.meterNumber, row.meterType).then(response => {
+          this.$modal.msgSuccess('乱码清零操作已发送，系统正在后台处理所有32个户号');
+          this.loading = false;
+        }).catch(error => {
+          console.error('乱码清零操作失败:', error);
+          this.loading = false;
+          this.$modal.msgError('乱码清零操作失败: ' + (error.message || '未知错误'));
+        });
       });
     },
 
@@ -1536,18 +1571,18 @@ export default {
       multiSwitchControl(switchParams).then(response => {
         this.$modal.closeLoading();
         console.log('批量分合闸响应:', response);
-        
+
         // 检查响应数据格式
         if (response && response.data) {
           // 解析成功失败数量
           const resultText = response.data;
           const successMatch = resultText.match(/成功:\s*(\d+)/);
           const failMatch = resultText.match(/失败:\s*(\d+)/);
-          
+
           const successCount = successMatch ? parseInt(successMatch[1]) : 0;
           const failCount = failMatch ? parseInt(failMatch[1]) : 0;
           const totalCount = successCount + failCount;
-          
+
           if (failCount === 0) {
             this.$modal.msgSuccess(`批量分合闸完成！总共${totalCount}个电表，全部操作成功`);
           } else if (successCount === 0) {
@@ -1560,13 +1595,13 @@ export default {
         } else {
           this.$modal.msgSuccess('批量分合闸操作完成');
         }
-        
+
         // 刷新列表
         this.getList();
       }).catch((error) => {
         this.$modal.closeLoading();
         console.error('批量分合闸请求失败:', error);
-        
+
         // 显示详细错误信息
         let errorMsg = '批量分合闸操作失败';
         if (error.response && error.response.data && error.response.data.msg) {

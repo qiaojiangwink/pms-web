@@ -118,6 +118,15 @@ export function batchWriteMeter(meterNumber, remainingPower, meterType) {
 }
 
 // 批量分合闸（旧版本，保持兼容性）
+
+// 乱码清零
+export function resetMeterError(meterNumber, meterType) {
+  return request({
+    url: '/system/meters/resetError',
+    method: 'post',
+    data: { meterNumber, meterType }
+  })
+}
 export function batchSwitchControl(meterNumber, switchCommand, meterType) {
   return request({
     url: '/system/meters/batchSwitch',
