@@ -66,7 +66,7 @@ export const constantRoutes = [
     children: [
       {
         path: 'index',
-        component: (resolve) => require(['@/views/dashboard-pms'], resolve),
+        component: (resolve) => require(['@/views/system/electricUsage/index'], resolve),
         name: 'Index',
         meta: { title: '首页', icon: 'dashboard', affix: true }
       }

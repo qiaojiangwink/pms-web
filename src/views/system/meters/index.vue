@@ -28,7 +28,7 @@
             </el-col>
             <el-col :span="4">
               <el-form-item label="户号" prop="householdNumber">
-                <el-input
+                <<el-input v-model="input" placeholder="placeholder"></el-input>
                   v-model="queryParams.householdNumber"
                   placeholder="请输入户号"
                   clearable
