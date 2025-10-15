@@ -4,8 +4,9 @@
       v-model="selectedValue"
       :options="meterTypeTree"
       :props="cascaderProps"
-      placeholder="请选择电表类型"
-      clearable
+      :placeholder="placeholder"
+      :clearable="clearable"
+      :size="size"
       filterable
       :show-all-levels="false"
       @change="handleChange"
@@ -109,6 +110,8 @@ export default {
     
     /** 根据值查找节点 */
     findNodeByValue(tree, value) {
+      if (!tree || !value) return null
+      
       for (let node of tree) {
         if (node.typeName === value) {
           return node
