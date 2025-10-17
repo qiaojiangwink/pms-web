@@ -47,7 +47,7 @@
                 end-placeholder="结束日期"
                 format="yyyy-MM-dd"
                 value-format="yyyy-MM-dd"
-                @change="handleQuery"
+                @change="handleDateChange"
               />
             </el-form-item>
           </el-col>
@@ -79,7 +79,7 @@
                 </div>
                 <div class="stats-info">
                   <div class="stats-title">总用电量</div>
-                  <div class="stats-value">{{ statsData.totalUsage || 0 }} kWh</div>
+                  <div class="stats-value">{{ formatNumber(statsData.totalUsage) || 0 }} kWh</div>
                 </div>
               </div>
             </el-card>
@@ -92,7 +92,7 @@
                 </div>
                 <div class="stats-info">
                   <div class="stats-title">总购电量</div>
-                  <div class="stats-value">{{ statsData.totalPurchase || 0 }} kWh</div>
+                  <div class="stats-value">{{ formatNumber(statsData.totalPurchase) || 0 }} kWh</div>
                 </div>
               </div>
             </el-card>
@@ -105,7 +105,7 @@
                 </div>
                 <div class="stats-info">
                   <div class="stats-title">平均日用电</div>
-                  <div class="stats-value">{{ statsData.avgDailyUsage || 0 }} kWh</div>
+                  <div class="stats-value">{{ formatNumber(statsData.avgDailyUsage) || 0 }} kWh</div>
                 </div>
               </div>
             </el-card>
@@ -118,17 +118,12 @@
                 </div>
                 <div class="stats-info">
                   <div class="stats-title">记录总数</div>
-                  <div class="stats-value">{{ total || 0 }}</div>
+                  <div class="stats-value">{{ statsData.recordCount || 0 }}</div>
                 </div>
               </div>
             </el-card>
           </el-col>
         </el-row>
-
-<!--        &lt;!&ndash; 操作按钮 &ndash;&gt;-->
-<!--        <div class="Jcommon-head">-->
-<!--          <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>-->
-<!--        </div>-->
 
         <!-- 数据表格 -->
         <JTable v-loading="loading" :data="usageList" @selection-change="handleSelectionChange">
@@ -136,32 +131,31 @@
             <el-empty description="暂无用电记录数据" />
           </template>
           <el-table-column type="selection" width="55" align="center" />
-<!--          <el-table-column label="序号" type="index" width="50" align="center" />-->
           <el-table-column label="门牌号" align="center" prop="address" width="180" />
           <el-table-column label="电表类型" align="center" prop="meterType" width="150" />
           <el-table-column label="户号" align="center" prop="householdNumber" width="80" />
           <el-table-column label="记录日期" align="center" prop="recordDate" width="120" />
           <el-table-column label="前日剩余" align="center" prop="previousRemaining" width="100">
             <template slot-scope="scope">
-              <span v-if="scope.row.previousRemaining !== null">{{ scope.row.previousRemaining }} kWh</span>
+              <span v-if="scope.row.previousRemaining !== null">{{ formatNumber(scope.row.previousRemaining) }} kWh</span>
               <span v-else class="text-muted">-</span>
             </template>
           </el-table-column>
           <el-table-column label="当日购电" align="center" prop="dailyPurchasePower" width="100">
             <template slot-scope="scope">
-              <span v-if="scope.row.dailyPurchasePower && scope.row.dailyPurchasePower > 0" class="text-success">{{ scope.row.dailyPurchasePower }} kWh</span>
+              <span v-if="scope.row.dailyPurchasePower && scope.row.dailyPurchasePower > 0" class="text-success">{{ formatNumber(scope.row.dailyPurchasePower) }} kWh</span>
               <span v-else class="text-muted">0 kWh</span>
             </template>
           </el-table-column>
           <el-table-column label="当日剩余" align="center" prop="remainingPower" width="100">
             <template slot-scope="scope">
-              <span v-if="scope.row.remainingPower !== null">{{ scope.row.remainingPower }} kWh</span>
+              <span v-if="scope.row.remainingPower !== null">{{ formatNumber(scope.row.remainingPower) }} kWh</span>
               <span v-else class="text-muted">-</span>
             </template>
           </el-table-column>
           <el-table-column label="当日用电" align="center" prop="dailyUsage" width="100">
             <template slot-scope="scope">
-              <span v-if="scope.row.dailyUsage !== null" class="text-primary">{{ scope.row.dailyUsage }} kWh</span>
+              <span v-if="scope.row.dailyUsage !== null" class="text-primary">{{ formatNumber(scope.row.dailyUsage) }} kWh</span>
               <span v-else class="text-muted">-</span>
             </template>
           </el-table-column>
@@ -203,18 +197,18 @@
         <el-descriptions-item label="户号">{{ detailData.householdNumber }}</el-descriptions-item>
         <el-descriptions-item label="记录日期">{{ detailData.recordDate }}</el-descriptions-item>
         <el-descriptions-item label="前日剩余电量">
-          <span v-if="detailData.previousRemaining !== null">{{ detailData.previousRemaining }} kWh</span>
+          <span v-if="detailData.previousRemaining !== null">{{ formatNumber(detailData.previousRemaining) }} kWh</span>
           <span v-else class="text-muted">未记录</span>
         </el-descriptions-item>
         <el-descriptions-item label="当日购电量">
-          <span class="text-success">{{ detailData.dailyPurchasePower || 0 }} kWh</span>
+          <span class="text-success">{{ formatNumber(detailData.dailyPurchasePower) || 0 }} kWh</span>
         </el-descriptions-item>
         <el-descriptions-item label="当日剩余电量">
-          <span v-if="detailData.remainingPower !== null">{{ detailData.remainingPower }} kWh</span>
+          <span v-if="detailData.remainingPower !== null">{{ formatNumber(detailData.remainingPower) }} kWh</span>
           <span v-else class="text-muted">未记录</span>
         </el-descriptions-item>
         <el-descriptions-item label="当日用电量">
-          <span v-if="detailData.dailyUsage !== null" class="text-primary">{{ detailData.dailyUsage }} kWh</span>
+          <span v-if="detailData.dailyUsage !== null" class="text-primary">{{ formatNumber(detailData.dailyUsage) }} kWh</span>
           <span v-else class="text-muted">未计算</span>
         </el-descriptions-item>
         <el-descriptions-item label="备注" :span="2">{{ detailData.remark || '无' }}</el-descriptions-item>
@@ -260,7 +254,8 @@ export default {
       statsData: {
         totalUsage: 0,
         totalPurchase: 0,
-        avgDailyUsage: 0
+        avgDailyUsage: 0,
+        recordCount: 0
       },
       // 查看详情
       detailVisible: false,
@@ -284,11 +279,11 @@ export default {
     canExport() {
       // 检查是否选择了时间段
       const hasTimeRange = this.queryParams.recordDate && this.queryParams.recordDate.length === 2;
-      
+
       // 检查门牌号是否唯一
       const uniqueAddresses = [...new Set(this.usageList.map(item => item.address))];
       const hasUniqueAddress = uniqueAddresses.length === 1;
-      
+
       return hasTimeRange && hasUniqueAddress && this.usageList.length > 0;
     }
   },
@@ -313,7 +308,7 @@ export default {
         this.loading = false;
       }).catch(error => {
         console.error('获取用电记录失败:', error);
-        this.usageList = [];
+        this.usageList  = [];
         this.total = 0;
         this.loading = false;
         this.$modal.msgError('获取用电记录失败，请稍后重试');
@@ -340,14 +335,16 @@ export default {
         this.statsData = {
           totalUsage: response.totalUsage || 0,
           totalPurchase: response.totalPurchase || 0,
-          avgDailyUsage: response.avgDailyUsage || 0
+          avgDailyUsage: response.avgDailyUsage || 0,
+          recordCount: response.recordCount || 0
         };
       }).catch(error => {
         console.error('获取统计数据失败:', error);
         this.statsData = {
           totalUsage: 0,
           totalPurchase: 0,
-          avgDailyUsage: 0
+          avgDailyUsage: 0,
+          recordCount: 0
         };
       });
     },
@@ -379,16 +376,16 @@ export default {
         this.$modal.msgWarning('请选择时间段，确保查询结果中门牌号唯一且有数据后再导出');
         return;
       }
-      
+
       // 导出前先搜索，确保数据是最新的
       this.handleQuery();
-      
+
       this.$nextTick(() => {
         if (!this.canExport) {
           this.$modal.msgWarning('当前查询条件不满足导出要求');
           return;
         }
-        
+
         // 构建导出参数
         const params = {
           address: this.queryParams.address,
@@ -396,13 +393,13 @@ export default {
           queryType: this.queryParams.queryType,
           householdNumber: this.queryParams.householdNumber
         };
-        
+
         // 处理时间参数
         if (this.queryParams.recordDate && this.queryParams.recordDate.length === 2) {
           params.startDate = this.queryParams.recordDate[0];
           params.endDate = this.queryParams.recordDate[1];
         }
-        
+
         this.$modal.confirm('是否确认导出用电记录数据？').then(() => {
           this.exportLoading = true;
           return exportElectricUsage(params);
@@ -412,7 +409,7 @@ export default {
           const url = window.URL.createObjectURL(blob);
           const link = document.createElement('a');
           link.href = url;
-          
+
           // 生成文件名
           let fileName = '用电记录数据';
           if (params.address) {
@@ -422,13 +419,13 @@ export default {
             fileName += `_${params.startDate}到${params.endDate}`;
           }
           fileName += '.xlsx';
-          
+
           link.download = fileName;
           document.body.appendChild(link);
           link.click();
           document.body.removeChild(link);
           window.URL.revokeObjectURL(url);
-          
+
           this.$modal.msgSuccess('导出成功');
           this.exportLoading = false;
         }).catch(() => {
@@ -447,8 +444,21 @@ export default {
       // 保存查询类型
       // queryType: 'fuzzy' 表示父类模糊查询，'exact' 表示子类精准查询
       this.queryParams.queryType = queryType;
+    },
 
-      this.handleQuery();
+    /** 日期选择变化处理 */
+    handleDateChange(value) {
+      // 日期变化时自动触发查询
+      if (value && value.length === 2) {
+        this.handleQuery();
+      }
+    },
+
+    /** 格式化数字显示 */
+    formatNumber(value) {
+      if (value === null || value === undefined) return '-';
+      // 保留两位小数
+      return parseFloat(value).toFixed(2);
     }
   }
 };

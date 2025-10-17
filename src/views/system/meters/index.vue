@@ -27,17 +27,6 @@
               </el-form-item>
             </el-col>
             <el-col :span="4">
-              <el-form-item label="户号" prop="householdNumber">
-                <el-input
-                  v-model="queryParams.householdNumber"
-                  placeholder="请输入户号"
-                  clearable
-                  size="small"
-                  @keyup.enter.native="handleQuery"
-                />
-              </el-form-item>
-            </el-col>
-            <el-col :span="4">
               <el-form-item label="门牌号" prop="address">
                 <el-input
                   v-model="queryParams.address"
@@ -681,9 +670,15 @@ import {
 } from '@/api/system/meters';
 import { listMeterType } from '@/api/system/meterType';
 import MeterTypeSelector from '@/components/MeterTypeSelector';
+import input from 'element-ui/packages/input';
 
 export default {
   name: 'Meters',
+  computed: {
+    input() {
+      return input
+    }
+  },
   components: {
     MeterTypeSelector,
   },
@@ -1505,7 +1500,7 @@ export default {
         });
       });
     },
-          
+
     // 乱码清零处理方法
     handleErrorReset() {
       if (this.ids.length === 0) {
