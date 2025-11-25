@@ -43,6 +43,16 @@ export function getUnhandledCount() {
   })
 }
 
+// 导出错误日志（按日期区间）
+export function exportMeterErrorLog(startDate, endDate) {
+  return request({
+    url: '/system/meterErrorLog/export',
+    method: 'post',
+    params: { startDate, endDate },
+    responseType: 'blob'
+  })
+}
+
 // 删除错误日志
 export function delMeterErrorLog(id) {
   return request({

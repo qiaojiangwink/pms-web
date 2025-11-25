@@ -143,6 +143,16 @@
                   >删除
                   </el-button>
                 </el-col>
+                <el-col :span="1.5">
+                  <el-button
+                    type="warning"
+                    plain
+                    icon="el-icon-download"
+                    size="mini"
+                    @click="handleExport"
+                  >导出
+                  </el-button>
+                </el-col>
               </el-row>
               <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
             </div>
@@ -164,9 +174,9 @@
               </el-table-column>
               <el-table-column label="处理状态" align="center" prop="isHandled" width="80">
                 <template slot-scope="scope">
-                  <el-tag :type="scope.row.isHandled === '1' ? 'success' : 'danger'" size="small">
-                    {{ scope.row.isHandled === '1' ? '已处理' : '未处理' }}
-                  </el-tag>
+                  <span :style="{ color: scope.row.isHandled === '1' ? '#67C23A' : '#F56C6C', fontSize: '18px' }">
+                    {{ scope.row.isHandled === '1' ? '✓' : '✗' }}
+                  </span>
                 </template>
               </el-table-column>
               <el-table-column label="处理人" align="center" prop="handleBy" width="70" />
@@ -262,11 +272,32 @@
         <el-button @click="detailDialogVisible = false">关 闭</el-button>
       </div>
     </el-dialog>
+
+    <!-- 导出日期选择对话框 -->
+    <el-dialog title="选择导出日期区间" :visible.sync="exportDialogVisible" width="450px" append-to-body>
+      <el-form>
+        <el-form-item label="日期区间">
+          <el-date-picker
+            v-model="exportDateRange"
+            type="daterange"
+            range-separator="至"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+            value-format="yyyy-MM-dd"
+            style="width: 100%"
+          />
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" :loading="exportLoading" @click="confirmExport">确认导出</el-button>
+        <el-button @click="exportDialogVisible = false">取 消</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import { listMeterErrorLog, handleError, batchHandleErrors, getUnhandledCount, delMeterErrorLog } from '@/api/system/meterErrorLog';
+import { listMeterErrorLog, handleError, batchHandleErrors, getUnhandledCount, delMeterErrorLog, exportMeterErrorLog } from '@/api/system/meterErrorLog';
 import { getMeterTypeTree } from '@/api/system/meterType';
 
 export default {
@@ -307,6 +338,10 @@ export default {
       // 详情对话框
       detailDialogVisible: false,
       detailData: {},
+      // 导出对话框
+      exportDialogVisible: false,
+      exportDateRange: null,
+      exportLoading: false,
     };
   },
   created() {
@@ -466,6 +501,45 @@ export default {
     formatTime(time) {
       if (!time) return '-';
       return new Date(time).toLocaleString();
+    },
+
+    /** 导出按钮点击 */
+    handleExport() {
+      // 默认选择最近7天
+      const today = new Date();
+      const weekAgo = new Date();
+      weekAgo.setDate(today.getDate() - 7);
+      this.exportDateRange = [
+        weekAgo.toISOString().split('T')[0],
+        today.toISOString().split('T')[0]
+      ];
+      this.exportDialogVisible = true;
+    },
+
+    /** 确认导出 */
+    confirmExport() {
+      if (!this.exportDateRange || this.exportDateRange.length !== 2) {
+        this.$modal.msgWarning('请选择导出日期区间');
+        return;
+      }
+      this.exportLoading = true;
+      const [startDate, endDate] = this.exportDateRange;
+      exportMeterErrorLog(startDate, endDate).then(response => {
+        // 下载文件
+        const blob = new Blob([response], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `电表错误日志_${startDate}_至_${endDate}.xlsx`;
+        link.click();
+        window.URL.revokeObjectURL(url);
+        this.exportDialogVisible = false;
+        this.$modal.msgSuccess('导出成功');
+      }).catch(() => {
+        this.$modal.msgError('导出失败');
+      }).finally(() => {
+        this.exportLoading = false;
+      });
     },
   },
 };
