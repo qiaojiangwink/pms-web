@@ -1,101 +1,113 @@
 <template>
-  <div class="Jcommon-layout">
-    <div class="Jcommon-layout-center">
-      <el-row class="Jcommon-search-box" :gutter="16">
-        <el-form :model="queryParams" ref="queryForm" v-show="showSearch">
-          <!-- 第一排查询条件 -->
-          <el-row :gutter="16">
-            <el-col :span="4">
-              <el-form-item label="收发器号" prop="meterType">
-                <MeterTypeSelector
-                  v-model="queryParams.meterType"
-                  placeholder="请选择电表类型"
-                  size="small"
-                  @change="handleMeterTypeChange"
-                />
-              </el-form-item>
-            </el-col>
-            <el-col :span="4">
-              <el-form-item label="电表号" prop="meterNumber">
-                <el-input
-                  v-model="queryParams.meterNumber"
-                  placeholder="请输入电表号"
-                  clearable
-                  size="small"
-                  @keyup.enter.native="handleQuery"
-                />
-              </el-form-item>
-            </el-col>
-            <el-col :span="4">
-              <el-form-item label="门牌号" prop="address">
-                <el-input
-                  v-model="queryParams.address"
-                  placeholder="请输入门牌号"
-                  clearable
-                  size="small"
-                  @keyup.enter.native="handleQuery"
-                />
-              </el-form-item>
-            </el-col>
-            <el-col :span="4">
-              <el-form-item label="通断状态" prop="switchStatus">
-                <el-select
-                  v-model="queryParams.switchStatus"
-                  placeholder="请选择通断状态"
-                  clearable
-                  size="small"
-                  @change="handleQuery"
-                >
-                  <el-option label="通" value="on" />
-                  <el-option label="断" value="off" />
-                </el-select>
-              </el-form-item>
-            </el-col>
-            <el-col :span="4">
-              <el-form-item label="电表类型" prop="meterCategory">
-                <el-select
-                  v-model="queryParams.meterCategory"
-                  placeholder="请选择电表类型"
-                  clearable
-                  size="small"
-                  @change="handleQuery"
-                  :loading="dictLoading"
-                >
-                  <el-option
-                    v-for="dict in electricTypeOptions"
-                    :key="dict.dictValue"
-                    :label="dict.dictLabel"
-                    :value="dict.dictValue"
-                  ></el-option>
-                </el-select>
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <!-- 第二排查询条件 -->
-          <el-row :gutter="16">
-            <el-col :span="8">
-              <el-form-item label="最近通讯时间" prop="lastReadingTime">
-                <el-date-picker
-                  v-model="queryParams.lastReadingTime"
-                  type="daterange"
-                  size="small"
-                  placeholder="选择时间范围"
-                  @change="handleQuery"
-                />
-              </el-form-item>
-            </el-col>
-            <el-col :span="6">
-              <el-form-item>
-                <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-                <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
-              </el-form-item>
-            </el-col>
-          </el-row>
+  <div class="meter-container">
+    <!-- 左侧收发器树形结构 -->
+    <div class="left-tree-panel">
+      <div class="tree-header">
+        <span class="tree-title">收发器类型</span>
+        <el-button
+          type="text"
+          size="mini"
+          icon="el-icon-refresh"
+          @click="refreshMeterTypeTree"
+          title="刷新"
+        />
+      </div>
+      <div class="tree-content">
+        <el-tree
+          ref="meterTypeTree"
+          :data="meterTypeTree"
+          :props="treeProps"
+          node-key="id"
+          :expand-on-click-node="false"
+          :highlight-current="true"
+          :default-expand-all="false"
+          @node-click="handleTreeNodeClick"
+        >
+          <span class="custom-tree-node" slot-scope="{ node, data }">
+            <span class="tree-node-label" :title="node.label">
+              <i :class="data.children && data.children.length > 0 ? 'el-icon-office-building' : 'el-icon-s-home'"></i>
+              {{ node.label }}
+            </span>
+          </span>
+        </el-tree>
+      </div>
+    </div>
+
+    <!-- 右侧内容区域 -->
+    <div class="right-content-panel">
+      <div class="Jcommon-layout">
+        <div class="Jcommon-layout-center">
+          <el-row class="Jcommon-search-box" :gutter="16">
+            <el-form :model="queryParams" ref="queryForm" v-show="showSearch">
+              <!-- 查询条件 -->
+              <el-row :gutter="16">
+                <el-col :span="4">
+                  <el-form-item label="电表号" prop="meterNumber">
+                    <el-input
+                      v-model="queryParams.meterNumber"
+                      placeholder="请输入电表号"
+                      clearable
+                      size="small"
+                      @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                </el-col>
+                <el-col :span="4">
+                  <el-form-item label="门牌号" prop="address">
+                    <el-input
+                      v-model="queryParams.address"
+                      placeholder="请输入门牌号"
+                      clearable
+                      size="small"
+                      @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                </el-col>
+                <el-col :span="4">
+                  <el-form-item label="通断状态" prop="switchStatus">
+                    <el-select
+                      v-model="queryParams.switchStatus"
+                      placeholder="请选择通断状态"
+                      clearable
+                      size="small"
+                      @change="handleQuery"
+                    >
+                      <el-option label="通" value="on" />
+                      <el-option label="断" value="off" />
+                    </el-select>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="4">
+                  <el-form-item label="电表类型" prop="meterCategory">
+                    <el-select
+                      v-model="queryParams.meterCategory"
+                      placeholder="请选择电表类型"
+                      clearable
+                      size="small"
+                      @change="handleQuery"
+                      :loading="dictLoading"
+                    >
+                      <el-option
+                        v-for="dict in electricTypeOptions"
+                        :key="dict.dictValue"
+                        :label="dict.dictLabel"
+                        :value="dict.dictValue"
+                      ></el-option>
+                    </el-select>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="4">
+                  <el-form-item>
+                    <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+                    <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+                  </el-form-item>
+                </el-col>
+              </el-row>
         </el-form>
       </el-row>
-      <div class="Jcommon-layout-main Jflex-main">
-        <div class="Jcommon-head">
-          <el-row :gutter="10" class="mb8">
+      <div class="Jcommon-layout-main Jflex-main" style="margin-top: 0;">
+        <div class="Jcommon-head" style="padding-bottom: 4px;">
+          <el-row :gutter="8" style="margin-bottom: 4px;">
             <el-col :span="1.5">
               <el-button
                 type="primary"
@@ -141,7 +153,6 @@
               >用电记录查询
               </el-button>
             </el-col>
-
             <el-col :span="1.5">
               <el-button
                 type="info"
@@ -166,109 +177,121 @@
               >收发器抄表
               </el-button>
             </el-col>
-            <el-button
-              type="success"
-              plain
-              icon="el-icon-edit"
-              size="mini"
-              :disabled="single"
-              @click="handleWriteMeter"
-              v-hasPermi="['system:meters:write']"
-            >写表
-            </el-button>
-
-            <el-button
-              type="danger"
-              plain
-              icon="el-icon-switch-button"
-              size="mini"
-              :disabled="single"
-              @click="handleSwitchControl"
-              v-hasPermi="['system:meters:switch']"
-            >分合闸
-            </el-button>
-
-            <el-button
-              type="warning"
-              plain
-              icon="el-icon-setting"
-              size="mini"
-              :disabled="single"
-              @click="handlePowerSetting"
-              v-hasPermi="['system:meters:power']"
-            >功率设置
-            </el-button>
-
-            <el-button
-              type="warning"
-              plain
-              icon="el-icon-refresh"
-              size="mini"
-              @click="handleManualSync"
-            >
-              手动同步
-            </el-button>
-
-            <el-button
-              type="success"
-              plain
-              icon="el-icon-download"
-              size="mini"
-              @click="handleSyncSbinfo"
-              v-hasPermi="['system:meters:sync']"
-            >
-              同步sbinfo数据
-            </el-button>
-
-            <el-button
-              type="info"
-              plain
-              icon="el-icon-refresh"
-              size="mini"
-              @click="handleSyncMeterCategory"
-              v-hasPermi="['system:meters:sync']"
-            >
-              类型同步
-            </el-button>
-
-            <!-- 批量操作按钮 -->
-            <el-button
-              type="primary"
-              plain
-              icon="el-icon-edit"
-              size="mini"
-              :disabled="ids.length === 0"
-              @click="handleBatchWriteMeter"
-              v-hasPermi="['system:meters:write']"
-            >
-              批量写表(清零)
-            </el-button>
-
-            <el-button
-              type="warning"
-              plain
-              icon="el-icon-refresh"
-              size="mini"
-              :disabled="single"
-              @click="handleErrorReset"
-              v-hasPermi="['system:meters:write']"
-            >
-              乱码清零
-            </el-button>
-
-            <el-button
-              type="danger"
-              plain
-              icon="el-icon-switch-button"
-              size="mini"
-              :disabled="ids.length === 0"
-              @click="handleBatchSwitchControl"
-              v-hasPermi="['system:meters:switch']"
-            >
-              批量分合闸
-            </el-button>
-
-            <!-- 添加导入按钮 -->
+            <el-col :span="1.5">
+              <el-button
+                type="success"
+                plain
+                icon="el-icon-edit"
+                size="mini"
+                :disabled="single"
+                @click="handleWriteMeter"
+                v-hasPermi="['system:meters:write']"
+              >写表
+              </el-button>
+            </el-col>
+            <el-col :span="1.5">
+              <el-button
+                type="danger"
+                plain
+                icon="el-icon-switch-button"
+                size="mini"
+                :disabled="single"
+                @click="handleSwitchControl"
+                v-hasPermi="['system:meters:switch']"
+              >分合闸
+              </el-button>
+            </el-col>
+            <el-col :span="1.5">
+              <el-button
+                type="warning"
+                plain
+                icon="el-icon-setting"
+                size="mini"
+                :disabled="single"
+                @click="handlePowerSetting"
+                v-hasPermi="['system:meters:power']"
+              >功率设置
+              </el-button>
+            </el-col>
+            <el-col :span="1.5">
+              <el-button
+                type="warning"
+                plain
+                icon="el-icon-refresh"
+                size="mini"
+                @click="handleManualSync"
+              >手动同步
+              </el-button>
+            </el-col>
+            <el-col :span="1.5">
+              <el-button
+                type="success"
+                plain
+                icon="el-icon-download"
+                size="mini"
+                @click="handleSyncSbinfo"
+                v-hasPermi="['system:meters:sync']"
+              >同步sbinfo(252)
+              </el-button>
+            </el-col>
+            <el-col :span="1.5">
+              <el-button
+                type="primary"
+                plain
+                icon="el-icon-download"
+                size="mini"
+                @click="handleSyncSbinfo250"
+                v-hasPermi="['system:meters:sync']"
+              >同步sbinfo(250)
+              </el-button>
+            </el-col>
+            <el-col :span="1.5">
+              <el-button
+                type="info"
+                plain
+                icon="el-icon-refresh"
+                size="mini"
+                @click="handleSyncMeterCategory"
+                v-hasPermi="['system:meters:sync']"
+              >类型同步
+              </el-button>
+            </el-col>
+            <el-col :span="1.5">
+              <el-button
+                type="primary"
+                plain
+                icon="el-icon-edit"
+                size="mini"
+                :disabled="ids.length === 0"
+                @click="handleBatchWriteMeter"
+                v-hasPermi="['system:meters:write']"
+              >批量写表(清零)
+              </el-button>
+            </el-col>
+            <el-col :span="1.5">
+              <el-button
+                type="warning"
+                plain
+                icon="el-icon-refresh"
+                size="mini"
+                :disabled="single"
+                @click="handleErrorReset"
+                v-hasPermi="['system:meters:write']"
+              >乱码清零
+              </el-button>
+            </el-col>
+            <el-col :span="1.5">
+              <el-button
+                type="danger"
+                plain
+                icon="el-icon-switch-button"
+                size="mini"
+                :disabled="ids.length === 0"
+                @click="handleBatchSwitchControl"
+                v-hasPermi="['system:meters:switch']"
+              >批量分合闸
+              </el-button>
+            </el-col>
             <el-col :span="1.5">
               <el-button
                 type="primary"
@@ -277,11 +300,9 @@
                 size="mini"
                 @click="openImportDialog"
                 v-hasPermi="['system:meters:import']"
-              >
-                导入表格
+              >导入表格
               </el-button>
             </el-col>
-
             <el-col :span="1.5">
               <el-button
                 type="primary"
@@ -290,17 +311,14 @@
                 size="mini"
                 @click="openBatchWriteImportDialog"
                 v-hasPermi="['system:meters:write']"
-              >
-                补助电（导入Excel）
+              >补助电（导入Excel）
               </el-button>
             </el-col>
-
-
           </el-row>
           <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
         </div>
 
-        <JTable v-loading="loading" :data="metersList" @selection-change="handleSelectionChange">
+        <JTable v-loading="loading" :data="metersList" @selection-change="handleSelectionChange" style="margin-top: 4px;">
           <el-table-column type="selection" width="55" align="center" />
           <el-table-column label="id" align="center" prop="id" v-if="false" />
           <el-table-column label="收发器id" align="center" prop="meterType" width="160px" />
@@ -311,7 +329,7 @@
           <el-table-column label="剩余电量" align="center" prop="remainingPower" width="80px" />
           <!--          <el-table-column label="总购电量" align="center" prop="rechargePower" width="80px" />-->
           <!--          <el-table-column label="余电总量" align="center" prop="initialValue" width="80px" />-->
-          <el-table-column label="最近通讯时间" align="center" prop="lastReadingTime" width="130">
+          <el-table-column label="最近通讯时间" align="center" prop="lastReadingTime" width="150">
             <template slot="header">
               <span>最近通讯时间</span>
               <el-button
@@ -327,7 +345,7 @@
               <span>{{ new Date(scope.row.lastReadingTime).toLocaleString() }}</span>
             </template>
           </el-table-column>
-                    <el-table-column v-if="$store.getters.roles && $store.getters.roles.includes('admin')" label="通讯类型" align="center" prop="status" width="100px" />
+                    <el-table-column v-if="$store.getters.roles && $store.getters.roles.includes('admin')" label="通讯类型" align="center" prop="status" width="120px" />
           <!--          <el-table-column label="最近自动抄表时间" align="center" prop="category" width="150px"/>-->
           <!--          <el-table-column label="变比" align="center" prop="notes" />-->
           <el-table-column label="功率" align="center" prop="powerLevel" width="80px" />
@@ -639,6 +657,8 @@
         <el-button type="primary" @click="submitBatchWriteImport">批量写表</el-button>
       </div>
     </el-dialog>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -662,13 +682,14 @@ import {
   multiWriteMeter,
   multiSwitchControl,
   syncSbinfo,
+  syncSbinfo250,
   syncMeterCategory,
   readByTransceiver,
   downloadBatchWriteTemplate,
   batchWriteImport,
   resetMeterError,
 } from '@/api/system/meters';
-import { listMeterType } from '@/api/system/meterType';
+import { listMeterType, getMeterTypeTree } from '@/api/system/meterType';
 import MeterTypeSelector from '@/components/MeterTypeSelector';
 import input from 'element-ui/packages/input';
 
@@ -796,6 +817,13 @@ export default {
         file: null,
       },
       parentMeterTypes: [], // 父类meter type列表
+      // 树形结构相关
+      meterTypeTree: [], // 收发器类型树形数据
+      treeProps: {
+        children: 'children',
+        label: 'typeName'
+      },
+      currentSelectedMeterType: null, // 当前选中的收发器类型
 
     };
   },
@@ -805,6 +833,7 @@ export default {
     this.loadPowerLevelDict(); // 加载功率等级字典
     this.loadRatioDict(); // 加载变比字典
     this.loadParentMeterTypes(); // 加载父类meter type
+    this.loadMeterTypeTree(); // 加载收发器类型树
   },
   methods: {
 
@@ -1658,13 +1687,29 @@ export default {
       });
     },
 
-    /** 同步sbinfo数据 */
+    /** 同步sbinfo数据（252数据库） */
     handleSyncSbinfo() {
       this.$modal.confirm('确定要同步sbinfo表数据到electric_meters表吗？此操作将从远程数据库192.168.41.252获取数据并更新本地数据库。').then(() => {
         syncSbinfo().then(response => {
           this.$modal.msgSuccess('同步请求已发送，数据正在后台同步中');
         }).catch(error => {
           console.error('同步sbinfo数据失败:', error);
+          this.$modal.msgError('同步失败：' + (error.message || '网络错误'));
+        });
+      }).catch(() => {
+        // 用户取消操作
+      });
+    },
+
+    /** 同步250数据库sbinfo数据 */
+    handleSyncSbinfo250() {
+      this.$modal.confirm('确定要同步250数据库的sbinfo表数据到electric_meters表吗？此操作将从远程数据库192.168.41.250获取数据并更新本地数据库。').then(() => {
+        syncSbinfo250().then(response => {
+          this.$modal.msgSuccess('同步请求已发送，数据正在后台同步中(250数据库)');
+          // 同步完成后刷新列表
+          this.getList();
+        }).catch(error => {
+          console.error('同步250数据库sbinfo数据失败:', error);
           this.$modal.msgError('同步失败：' + (error.message || '网络错误'));
         });
       }).catch(() => {
@@ -1812,6 +1857,42 @@ export default {
         this.$modal.msgError('批量写表请求失败：' + (err.message || '网络错误'));
       });
     },
+
+    /** 加载收发器类型树 */
+    loadMeterTypeTree() {
+      getMeterTypeTree().then(response => {
+        this.meterTypeTree = response.data || [];
+      }).catch(error => {
+        console.error('获取收发器类型树失败:', error);
+        this.meterTypeTree = [];
+      });
+    },
+
+    /** 刷新收发器类型树 */
+    refreshMeterTypeTree() {
+      this.loadMeterTypeTree();
+      this.$modal.msgSuccess('刷新成功');
+    },
+
+    /** 处理树节点点击 */
+    handleTreeNodeClick(data) {
+      this.currentSelectedMeterType = data;
+
+      // 设置查询参数
+      this.queryParams.meterType = data.typeName;
+
+      // 判断是父类还是子类
+      let queryType = 'exact'; // 默认精准查询
+      if (data.children && data.children.length > 0) {
+        // 如果有子节点，说明是父类，使用模糊查询
+        queryType = 'fuzzy';
+      }
+
+      this.queryParams.queryType = queryType;
+
+      // 执行查询
+      this.handleQuery();
+    },
   },
 };
 </script>
@@ -1859,5 +1940,131 @@ export default {
 
 .batch-write-form {
   margin-bottom: 20px;
+}
+
+/* 主容器样式 */
+.meter-container {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* 左侧树形面板 */
+.left-tree-panel {
+  width: 10%;
+  min-width: 180px;
+  background: #fff;
+  border-right: 1px solid #e8e8e8;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.08);
+}
+
+.tree-header {
+  padding: 16px;
+  border-bottom: 1px solid #e8e8e8;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fafafa;
+}
+
+.tree-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+.tree-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+}
+
+.tree-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.tree-content::-webkit-scrollbar-thumb {
+  background-color: #ddd;
+  border-radius: 3px;
+}
+
+.tree-content::-webkit-scrollbar-thumb:hover {
+  background-color: #bbb;
+}
+
+/* 树节点样式 */
+.custom-tree-node {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  padding-right: 8px;
+}
+
+.tree-node-label {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tree-node-label i {
+  margin-right: 6px;
+  color: #409EFF;
+}
+
+/* 右侧内容面板 */
+.right-content-panel {
+  flex: 1;
+  width: 90%;
+  overflow: auto;
+  background: #f5f7fa;
+}
+
+/* Element UI tree 的样式调整 */
+.left-tree-panel >>> .el-tree-node__content {
+  height: 36px;
+  line-height: 36px;
+  border-radius: 4px;
+  margin-bottom: 2px;
+  transition: all 0.3s;
+}
+
+.left-tree-panel >>> .el-tree-node__content:hover {
+  background-color: #f0f7ff;
+}
+
+.left-tree-panel >>> .el-tree-node.is-current > .el-tree-node__content {
+  background-color: #e6f7ff;
+  color: #1890ff;
+  font-weight: 500;
+}
+
+.left-tree-panel >>> .el-tree-node__expand-icon {
+  color: #666;
+}
+
+.left-tree-panel >>> .el-tree-node__expand-icon.is-leaf {
+  color: transparent;
+}
+
+/* 按钮区域样式优化 */
+.Jcommon-head {
+  padding-top: 8px;
+}
+
+.Jcommon-head .el-button--mini {
+  padding: 7px 10px;
+  margin: 0;
+}
+
+.Jcommon-head .el-col {
+  padding-left: 4px;
+  padding-right: 4px;
+  margin-bottom: 4px;
 }
 </style>

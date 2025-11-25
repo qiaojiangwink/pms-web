@@ -166,10 +166,18 @@ export function importMeters(file) {
   });
 }
 
-// 同步sbinfo数据
+// 同步sbinfo数据（252数据库）
 export function syncSbinfo() {
   return request({
     url: '/system/meters/syncSbinfo',
+    method: 'post'
+  });
+}
+
+// 同步250数据库sbinfo数据
+export function syncSbinfo250() {
+  return request({
+    url: '/system/meters/syncSbinfo250',
     method: 'post'
   });
 }
