@@ -215,6 +215,26 @@ export function batchWriteImport(data) {
     headers: { 'Content-Type': 'multipart/form-data' }
   });
 }
+
+// 批量扣电导入
+export function batchDeductImport(formData) {
+  return request({
+    url: '/system/meters/batchDeductImport',
+    method: 'post',
+    data: formData,
+    headers: { 'Content-Type': 'multipart/form-data' }
+  });
+}
+
+// 批量补助电导入
+export function batchSubsidyImport(formData) {
+  return request({
+    url: '/system/meters/batchSubsidyImport',
+    method: 'post',
+    data: formData,
+    headers: { 'Content-Type': 'multipart/form-data' }
+  });
+}
 export function downloadBatchWriteTemplate(parentIds) {
   // 直接使用axios避免响应拦截器的干扰
   return axios({

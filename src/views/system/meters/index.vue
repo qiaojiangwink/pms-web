@@ -314,6 +314,28 @@
               >补助电（导入Excel）
               </el-button>
             </el-col>
+            <el-col :span="1.5">
+              <el-button
+                type="warning"
+                plain
+                icon="el-icon-download"
+                size="mini"
+                @click="openDeductDialog"
+                v-hasPermi="['system:meters:write']"
+              >批量扣电（导入Excel）
+              </el-button>
+            </el-col>
+            <el-col :span="1.5">
+              <el-button
+                type="success"
+                plain
+                icon="el-icon-upload2"
+                size="mini"
+                @click="openSubsidyDialog"
+                v-hasPermi="['system:meters:write']"
+              >批量补助电（导入Excel）
+              </el-button>
+            </el-col>
           </el-row>
           <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
         </div>
@@ -657,6 +679,62 @@
         <el-button type="primary" @click="submitBatchWriteImport">批量写表</el-button>
       </div>
     </el-dialog>
+
+    <!-- 批量扣电（导入Excel）对话框 -->
+    <el-dialog
+      title="批量扣电（导入Excel）"
+      :visible.sync="deductImportDialogVisible"
+      width="600px"
+      append-to-body
+    >
+      <el-form :model="deductForm" label-width="100px">
+        <el-form-item label="导入Excel">
+          <el-upload
+            :auto-upload="false"
+            :show-file-list="true"
+            :on-change="handleDeductFileChange"
+            accept=".xlsx"
+          >
+            <el-button slot="trigger" type="primary">选择文件</el-button>
+            <div slot="tip" class="el-upload__tip">
+              Excel格式：第1列=门牌号，第2列=电表号，第3列=户号，第4列=扣电量（正数），第5列=收发器号
+            </div>
+          </el-upload>
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="deductImportDialogVisible = false">取 消</el-button>
+        <el-button type="warning" @click="submitDeductImport">批量扣电</el-button>
+      </div>
+    </el-dialog>
+
+    <!-- 批量补助电（导入Excel）对话框 -->
+    <el-dialog
+      title="批量补助电（导入Excel）"
+      :visible.sync="subsidyImportDialogVisible"
+      width="600px"
+      append-to-body
+    >
+      <el-form :model="subsidyForm" label-width="100px">
+        <el-form-item label="导入Excel">
+          <el-upload
+            :auto-upload="false"
+            :show-file-list="true"
+            :on-change="handleSubsidyFileChange"
+            accept=".xlsx"
+          >
+            <el-button slot="trigger" type="primary">选择文件</el-button>
+            <div slot="tip" class="el-upload__tip">
+              Excel格式：第1列=门牌号，第2列=电表号，第3列=户号，第4列=充值电量（正数），第5列=收发器号
+            </div>
+          </el-upload>
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="subsidyImportDialogVisible = false">取 消</el-button>
+        <el-button type="success" @click="submitSubsidyImport">批量补助电</el-button>
+      </div>
+    </el-dialog>
       </div>
     </div>
   </div>
@@ -687,6 +765,8 @@ import {
   readByTransceiver,
   downloadBatchWriteTemplate,
   batchWriteImport,
+  batchDeductImport,
+  batchSubsidyImport,
   resetMeterError,
 } from '@/api/system/meters';
 import { listMeterType, getMeterTypeTree } from '@/api/system/meterType';
@@ -814,6 +894,14 @@ export default {
         lighting: null,
         socket: null,
         general: null,
+        file: null,
+      },
+      deductImportDialogVisible: false,
+      deductForm: {
+        file: null,
+      },
+      subsidyImportDialogVisible: false,
+      subsidyForm: {
         file: null,
       },
       parentMeterTypes: [], // 父类meter type列表
@@ -1855,6 +1943,70 @@ export default {
         console.error('批量写表请求失败:', err);
         // 如果请求失败，显示错误消息但不重新打开对话框
         this.$modal.msgError('批量写表请求失败：' + (err.message || '网络错误'));
+      });
+    },
+    openDeductDialog() {
+      this.deductImportDialogVisible = true;
+      // 重置表单
+      this.deductForm = {
+        file: null,
+      };
+    },
+    handleDeductFileChange(file) {
+      this.deductForm.file = file.raw;
+    },
+    submitDeductImport() {
+      if (!this.deductForm.file) {
+        this.$modal.msgError('请上传Excel文件');
+        return;
+      }
+      const formData = new FormData();
+      formData.append('file', this.deductForm.file);
+
+      // 立即关闭对话框并显示成功消息
+      this.deductImportDialogVisible = false;
+      this.$modal.msgSuccess('批量扣电数据发送成功，后台正在处理');
+
+      // 后台发送请求，不阻塞UI
+      batchDeductImport(formData).then(res => {
+        console.log('批量扣电请求成功:', res);
+        this.getList(); // 刷新列表
+      }).catch(err => {
+        console.error('批量扣电请求失败:', err);
+        // 如果请求失败，显示错误消息但不重新打开对话框
+        this.$modal.msgError('批量扣电请求失败：' + (err.message || '网络错误'));
+      });
+    },
+    openSubsidyDialog() {
+      this.subsidyImportDialogVisible = true;
+      // 重置表单
+      this.subsidyForm = {
+        file: null,
+      };
+    },
+    handleSubsidyFileChange(file) {
+      this.subsidyForm.file = file.raw;
+    },
+    submitSubsidyImport() {
+      if (!this.subsidyForm.file) {
+        this.$modal.msgError('请上传Excel文件');
+        return;
+      }
+      const formData = new FormData();
+      formData.append('file', this.subsidyForm.file);
+
+      // 立即关闭对话框并显示成功消息
+      this.subsidyImportDialogVisible = false;
+      this.$modal.msgSuccess('批量补助电数据发送成功，后台正在处理');
+
+      // 后台发送请求，不阻塞UI
+      batchSubsidyImport(formData).then(res => {
+        console.log('批量补助电请求成功:', res);
+        this.getList(); // 刷新列表
+      }).catch(err => {
+        console.error('批量补助电请求失败:', err);
+        // 如果请求失败，显示错误消息但不重新打开对话框
+        this.$modal.msgError('批量补助电请求失败：' + (err.message || '网络错误'));
       });
     },
 
