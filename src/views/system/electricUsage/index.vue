@@ -263,7 +263,7 @@ export default {
       // 查询参数
       queryParams: {
         pageNum: 1,
-        pageSize: 50,
+        pageSize: 20,
         address: null,
         meterType: null,
         queryType: 'exact', // 查询类型：fuzzy(模糊) 或 exact(精准)
@@ -271,7 +271,7 @@ export default {
         recordDate: null
       },
       // 分页选项
-      pageSizes: [50, 100, 500, 800],
+      pageSizes: [20, 50, 100, 200],
     };
   },
   computed: {
@@ -288,6 +288,15 @@ export default {
     }
   },
   created() {
+    // 设置默认查询最近7天
+    const endDate = new Date();
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - 7);
+    this.queryParams.recordDate = [
+      this.formatDate(startDate),
+      this.formatDate(endDate)
+    ];
+
     this.getList();
     this.getMeterTypeList();
     this.getStatsData();
@@ -459,6 +468,14 @@ export default {
       if (value === null || value === undefined) return '-';
       // 保留两位小数
       return parseFloat(value).toFixed(2);
+    },
+
+    /** 格式化日期为 yyyy-MM-dd */
+    formatDate(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
     }
   }
 };
